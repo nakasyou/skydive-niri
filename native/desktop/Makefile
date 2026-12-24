@@ -25,3 +25,9 @@ build/wayland.o: $(addsuffix .h,$(PROTOS))
 build/%.o: %.c | build
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 -include $(OBJECTS:.o=.d)
+
+.PHONY: test-capture
+test-capture: build/capture-test
+	./build/capture-test
+build/capture-test: ../../testing/capture.c build/capture.o | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $^ -Wl,--wrap=write,--wrap=g_free $(LDFLAGS) $(LDLIBS) -o $@

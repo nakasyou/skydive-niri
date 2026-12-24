@@ -7,13 +7,14 @@
 
 /* One frame in flight. Only this worker encodes and writes the video pipe. */
 static GThread *worker;
-static GAsyncQueue *queue;
+static GCond requested;
+static unsigned pending; // protected by lock, zero when idle
 static GMutex lock;
 static struct {
   uint32_t id;
   double at;
 } proofs[64];
-static atomic_bool stopping, busy;
+static atomic_bool stopping;
 static bool (*grab)(Image *);
 static x264_t *encoder;
 static x264_picture_t pic;
@@ -28,18 +29,32 @@ bool capture_proof(unsigned id, double *at) {
   g_mutex_unlock(&lock);
   return ok && *at <= now_ms() && now_ms() - *at <= 5000;
 }
-static bool write_all(const void *bytes, size_t count) {
+static bool write_all(const void *bytes, size_t count, unsigned id, double at) {
   const uint8_t *src = bytes;
   while (count && !stopping) {
+    // A reader can request the next frame as soon as write returns. Serialize
+    // admission with the final nonblocking write, never with poll or encoding.
+    if (id)
+      g_mutex_lock(&lock);
     ssize_t n = write(3, src, count);
+    int err = errno;
+    if (id) {
+      if (n == (ssize_t)count && pending == id) {
+        unsigned slot = id % G_N_ELEMENTS(proofs);
+        proofs[slot].id = id;
+        proofs[slot].at = at;
+        pending = 0;
+      }
+      g_mutex_unlock(&lock);
+    }
     if (n > 0) {
       src += n;
       count -= n;
       continue;
     }
-    if (n < 0 && errno == EINTR)
+    if (n < 0 && err == EINTR)
       continue;
-    if (n < 0 && errno == EAGAIN) {
+    if (n < 0 && err == EAGAIN) {
       struct pollfd p = {.fd = 3, .events = POLLOUT};
       poll(&p, 1, 50);
       continue;
@@ -65,7 +80,10 @@ static bool encode(unsigned id, Image *im) {
   int len = x264_encoder_encode(encoder, &nal, &count, &pic, &out);
   if (len <= 0 || len > 16 * 1024 * 1024 || count <= 0)
     return false;
-  if (app.cancelled == id)
+  g_mutex_lock(&lock);
+  bool cancelled = pending != id;
+  g_mutex_unlock(&lock);
+  if (cancelled)
     return true;
   struct {
     char magic[4];
@@ -73,34 +91,53 @@ static bool encode(unsigned id, Image *im) {
     double at, ntp;
   } header = {{'S', 'D', 'N', '1'}, id, len, app.generation, im->at, ntp_ms() - llround(now_ms() - im->at)};
   _Static_assert(sizeof header == 32, "unexpected header layout");
-  unsigned slot = id % G_N_ELEMENTS(proofs);
-  g_mutex_lock(&lock);
-  proofs[slot].id = id;
-  proofs[slot].at = im->at;
-  g_mutex_unlock(&lock);
-  return write_all(&header, sizeof header) && write_all(nal[0].p_payload, len);
+  // Once publication starts, finish even a cancelled frame to keep fd 3 aligned.
+  return write_all(&header, sizeof header, 0, 0) && write_all(nal[0].p_payload, len, id, im->at);
 }
 static void *frame_loop(void *unused) {
-  while (!stopping) {
-    unsigned id = GPOINTER_TO_UINT(g_async_queue_pop(queue));
-    if (!id || stopping)
+  for (;;) {
+    g_mutex_lock(&lock);
+    while (!pending && !stopping)
+      g_cond_wait(&requested, &lock);
+    unsigned id = pending;
+    g_mutex_unlock(&lock);
+    if (stopping)
       break;
     Image im = {0};
     bool ok = grab(&im) && encode(id, &im);
     g_free(im.pixels);
-    busy = false;
-    if (!ok && !stopping && app.cancelled != id) {
-      Json *o = json_object_new_object();
-      put(o, "error", "No valid frame from selected output");
-      response(id, o);
+    if (!ok) {
+      g_mutex_lock(&lock);
+      bool report = pending == id && !stopping;
+      if (report)
+        pending = 0;
+      g_mutex_unlock(&lock);
+      if (report) {
+        Json *o = json_object_new_object();
+        put(o, "error", "No valid frame from selected output");
+        response(id, o);
+      }
     }
   }
   return NULL;
 }
+void capture_cancel(unsigned id) {
+  g_mutex_lock(&lock);
+  if (pending == id)
+    pending = 0;
+  g_mutex_unlock(&lock);
+}
 bool capture_request(unsigned id) {
-  if (!worker || atomic_exchange(&busy, true))
+  if (!worker || stopping)
+    FAIL("Capture worker unavailable");
+  g_mutex_lock(&lock);
+  if (pending) {
+    g_mutex_unlock(&lock);
     FAIL("Capture already pending");
-  g_async_queue_push(queue, GUINT_TO_POINTER(id));
+  }
+  pending = id;
+  g_cond_signal(&requested);
+  g_mutex_unlock(&lock);
   return true;
 }
 bool capture_open(void) {
@@ -145,16 +182,18 @@ bool capture_open(void) {
     FAIL("Cannot initialize H.264");
   if (fcntl(3, F_SETFL, O_NONBLOCK) < 0)
     FAIL("Missing video pipe");
-  queue = g_async_queue_new();
   worker = g_thread_new("sdn-video", frame_loop, NULL);
   return true;
 }
 void capture_close(void) {
+  g_mutex_lock(&lock);
   stopping = true;
+  pending = 0;
+  g_cond_signal(&requested);
+  g_mutex_unlock(&lock);
   if (worker) {
-    g_async_queue_push(queue, GUINT_TO_POINTER(1));
     g_thread_join(worker);
-    g_async_queue_unref(queue);
+    worker = NULL;
   }
   if (encoder) {
     x264_encoder_close(encoder);

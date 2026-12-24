@@ -144,7 +144,7 @@ static void command(Json *m) {
     return;
   }
   if (eq(op, "cancel")) {
-    app.cancelled = id;
+    capture_cancel(id);
     release_all();
     return;
   }

@@ -39,7 +39,6 @@ typedef struct {
   double after[3];
   bool held[3];
   int px, py;
-  _Atomic unsigned cancelled;
 } Session;
 extern Session app;
 extern char error_text[256];
@@ -68,6 +67,7 @@ void availability(void);
 void revoke_access(const char *reason);
 bool capture_open(void);
 bool capture_request(unsigned id);
+void capture_cancel(unsigned id);
 bool capture_proof(unsigned id, double *at);
 void capture_close(void);
 void probe_x(Json *caps);
