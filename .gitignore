@@ -44,3 +44,7 @@ native/overlay/drawing.test
 # Local sqlite state
 *.sqlite3
 *.sqlite3-*
+
+# Nix build output
+result
+result-*

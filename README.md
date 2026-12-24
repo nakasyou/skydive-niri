@@ -13,6 +13,20 @@ bun install
 bun run build
 ```
 
+### Nix
+
+```sh
+# Run without installing
+nix run github:nakasyou/skydive-niri-and-not-niri -- --mic --repl
+
+# Development shell with Bun and all native dependencies
+nix develop
+```
+
+The flake builds the native helper and overlay and puts `ffmpeg`,
+`pw-record`, `pw-play` and `pactl` on `PATH`. When `bun.lock` changes, update
+the `outputHash` of `node_modules` in `package.nix`.
+
 ## Usage
 
 ```sh
