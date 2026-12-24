@@ -42,6 +42,9 @@ bun run cli --effort medium --mic --repl
 
 Type a prompt to connect and send it. Press Ctrl+C to quit.
 
+On KDE Plasma Wayland, the optional [voice tray](docs/guide.md#kde-voice-tray)
+can start, mute and stop a session with a selected [video size](docs/guide.md#video-size).
+
 ### REPL Commands
 
 - `/mic [target]` — toggle the microphone or switch input sources

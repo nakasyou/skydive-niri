@@ -31,12 +31,12 @@ bun run build
 
 ### Overlay translations
 
-The native overlay and GNOME extension share the `skydive-niri` gettext domain.
+The native overlay, optional tray and GNOME extension share the `skydive-niri` gettext domain.
 [po/en.po](../po/en.po) is the first catalog. Both overlays use English source
 text when a translation is unavailable. Task titles, confirmation actions and
 drawing text from the session are displayed as received.
 
-Wrap new fixed UI strings in `_()` in either implementation, then run
+Wrap new fixed UI strings in `_()` in each implementation, then run
 `bun run i18n:update` to extract `po/skydive-niri.pot` and merge it into each
 `po/*.po` file. Fill in new English entries and review any fuzzy matches.
 To start another language, run e.g.
@@ -59,6 +59,89 @@ bun run cli --activity evdev --repl
 ```
 
 See [REPL commands](../README.md#repl-commands) for the interactive controls.
+
+### Video size
+
+The CLI defaults to a 1280 px long edge. To scale relative to the selected
+logical display, set `SDN_VIDEO_SCALE` to `0.25`, `0.375`, `0.5`, `0.625`, `0.75`
+or `1.0`. This takes precedence over the optional CLI long-edge limit
+`SDN_VIDEO_CAP` (an integer from 1280 to 3840).
+
+```sh
+SDN_VIDEO_SCALE=0.5 bun run start
+```
+
+The helper uses one scale for both axes, rounds to even dimensions and
+advertises the H.264 level selected by x264. See the
+[resolution tests](resolution-tests.md) for text readability, encoded sizes
+and limits observed in live trials.
+
+### KDE voice tray
+
+The optional tray targets Plasma Wayland with PipeWire, libei and the Wayland
+overlay. In addition to the normal build and microphone requirements, install
+Python 3.9+, PyGObject and the GTK 3 and Ayatana AppIndicator3 or AppIndicator3
+introspection packages. No Python dependencies are needed for the CLI.
+
+After `bun install` and `bun run build`, run `python3 tray/skydive.py` from the
+checkout. Alternatively, run `python3 tray/install.py` with Bun on PATH to add
+**Skydive Voice** to the application menu. For a desktop shortcut, run
+`python3 tray/install.py --desktop` separately (requires `xdg-user-dir`).
+Both launchers point to this checkout. KDE may ask you to trust the shortcut.
+To uninstall, quit the tray and delete each file printed by the installer.
+Reinstall if you move the checkout or Bun.
+
+Low, Medium, High, Extra high and Max request 0.25×, 0.375×, 0.5×, 0.625×
+and 0.75× of each logical dimension. The encoder calculates the size after
+display selection. The following rules apply to the tray and CLI scale mode.
+
+- Displays with a long edge up to 1920 px stay native. On larger displays
+  the minimum target is 1280 px on the long edge and 360 px on the short edge.
+- Upper limits take priority. Never upscale or exceed a 3840 px long edge
+  or 4,147,200 pixels per frame. These last two limits also apply to CLI caps.
+- On one known Wayland output, **Next start** previews the effective scale
+  and dimensions. The tray hides duplicates and offers **Native** (1×)
+  when the source fits. For multiple or unknown outputs, it shows the five
+  requested fractions. The portal determines the source. The preview
+  remains an estimate if the portal uses a different geometry.
+
+Opening the tray leaves it idle. Choose a resolution and click **Start voice**
+to start sharing with the usual portal permissions. Changing the selection
+affects only the next session. The mic indicator tracks recent outgoing
+packets. **Mute microphone** leaves screen sharing and input enabled.
+**Stop session** disconnects and releases the desktop. Uncheck **Enable voice sessions**
+to stop the Bun worker and block starts while keeping the icon available.
+Re-enabling returns to idle. This switch resets on quit. **Quit** also removes
+the tray icon. The tray controls only the worker it started.
+
+### Reviewing previous tasks
+
+The tray uses the client's account-scoped history sync. It stores history
+separately from the CLI in `$XDG_STATE_HOME/skydive-niri/voice.sqlite3`
+(default `~/.local/state/skydive-niri/voice.sqlite3`). This database may contain
+private requests and attachments. Reconnecting can send saved records and
+referenced attachments back to the service even when automatic review is off.
+
+- **Review previous tasks on startup** defaults to off. Enabling it during
+  a session also requests a review. The setting persists across launches
+  through `$XDG_CONFIG_HOME/skydive-niri/auto-review` (default under `~/.config`).
+- **Review previous tasks now** sends a one-time request while connected,
+  independent of the checkbox. Turning off automatic review cancels a queued
+  automatic request and leaves manual requests and history intact.
+
+The tray waits for pending commands, inputs, safety checks, history writes
+and active or queued tasks to clear. Disconnecting drops unsent requests.
+With saved tasks, the tray sends an ordinary text request to consult history
+for context and wait without acting on prior instructions. This can use quota
+and appear in history. **Review requested** confirms submission only. The
+service decides what to recall. The prompt is not an access control.
+
+The offline control test uses
+fake workers and requires a graphical session and `dbus-run-session`:
+
+```sh
+dbus-run-session -- python3 -B tray/test_controls.py
+```
 
 ## Session and history behavior
 

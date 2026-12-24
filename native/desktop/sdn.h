@@ -30,7 +30,7 @@ static inline int64_t ntp_ms(void) { return g_get_real_time() / 1000 + 220898880
 
 enum { MOTION, KEYBOARD, CLICK };
 typedef struct {
-  int w, h, x, y, video_w, video_h;
+  int w, h, x, y, video_w, video_h, h264_level;
   uint32_t output, seat;
   char name[160], capture[32], input[32], activity[32], overlay[32];
   bool auto_input, auto_activity;

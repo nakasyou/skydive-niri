@@ -545,6 +545,13 @@ export class SkydiveSession {
   private historyTimer?: ReturnType<typeof setTimeout>;
   private sync?: HistorySync;
 
+  get reviewState(): "busy" | "empty" | "idle" {
+    const sync = this.sync;
+    if (!this.connected || !sync || sync.incomplete || this.state.busy ||
+        this.selection.local != null || sync.tasks.some(task => task.state !== "done")) return "busy";
+    return sync.tasks.length ? "idle" : "empty";
+  }
+
   syncStatus() {
     if (!this.sync) return "No active history";
     const { revision, tasks, incomplete } = this.sync;
@@ -635,6 +642,8 @@ export class SkydiveSession {
     }
 
     signal.throwIfAborted();
+    // The helper reports x264's level_idc. Older helpers default to level 3.1.
+    const level = (display.h264Level ?? 31).toString(16).padStart(2, "0");
     const pc = new RTCPeerConnection({
       iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
       codecs: {
@@ -655,7 +664,7 @@ export class SkydiveSession {
               { type: "ccm", parameter: "fir" },
             ],
             parameters:
-              "level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f",
+              `level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e0${level}`,
           }),
         ],
       },

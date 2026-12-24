@@ -106,6 +106,7 @@ static bool open_session(Json *m, unsigned id) {
   put(s, "overlay", app.overlay);
   put(s, "activity", app.activity);
   put(d, "name", app.name);
+  integer(d, "h264Level", app.h264_level);
   integer(d, "output", app.output);
   integer(d, "seat", app.seat);
   integer(d, "x", app.x);

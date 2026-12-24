@@ -1,0 +1,54 @@
+#!/bin/bash
+# Encode synthetic frames with the native worker. No desktop or network.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+make -s -C native/desktop build/video-size
+fixture=native/desktop/build/video-size
+unset SDN_VIDEO_CAP SDN_VIDEO_SCALE
+frame=$(mktemp)
+trap 'rm -f "$frame"' EXIT
+check() {
+    local actual
+    "$fixture" "$1" "$2" > "$frame"
+    actual=$(ffprobe -v error -f h264 -show_entries stream=width,height,level -of csv=p=0 "$frame")
+    echo "${SDN_VIDEO_SCALE:-${SDN_VIDEO_CAP:-default}} $1 x $2 -> $actual ($(stat -c %s "$frame") bytes)"
+    [[ $actual == "$3" ]]
+}
+check 5297 1490 1280,360,31
+check 1024 768 1024,768,31
+check 1280 720 1280,720,31
+check 1281 721 1280,720,31
+SDN_VIDEO_CAP=3840 check 1279 719 1278,718,31
+SDN_VIDEO_CAP=1920 check 1920 1080 1920,1080,40
+SDN_VIDEO_CAP=1920 check 2560 1440 1920,1080,40
+SDN_VIDEO_CAP=2560 check 1440 2560 1440,2560,50
+SDN_VIDEO_CAP=3840 check 1081 1921 1080,1920,40
+SDN_VIDEO_CAP=3840 check 2560 1440 2560,1440,50
+SDN_VIDEO_CAP=1280 check 5297 1490 1280,360,31
+SDN_VIDEO_CAP=1920 check 5297 1490 1920,540,32
+SDN_VIDEO_CAP=2560 check 5297 1490 2560,720,40
+SDN_VIDEO_CAP=2560 check 1490 5297 720,2560,40
+SDN_VIDEO_CAP=2560 check 1920 1080 1920,1080,40
+SDN_VIDEO_CAP=3072 check 5297 1490 3072,864,50
+SDN_VIDEO_CAP=3072 check 1920 1080 1920,1080,40
+SDN_VIDEO_CAP=3840 check 5297 1490 3840,1080,50
+if SDN_VIDEO_CAP=4096 "$fixture" >/dev/null; then exit 1; fi
+
+SDN_VIDEO_CAP=1600 check 2560 1440 1600,900,40
+SDN_VIDEO_SCALE=0.25 check 5297 1490 1324,372,31
+SDN_VIDEO_SCALE=0.375 check 5297 1490 1986,558,32
+SDN_VIDEO_SCALE=0.5 check 5297 1490 2648,746,40
+SDN_VIDEO_SCALE=0.625 check 5297 1490 3310,932,50
+SDN_VIDEO_SCALE=0.75 check 5297 1490 3840,1080,50
+SDN_VIDEO_SCALE=0.25 check 1920 1080 1920,1080,40
+SDN_VIDEO_SCALE=0.25 check 1921 1080 1280,720,31
+SDN_VIDEO_SCALE=0.25 check 4000 1000 1440,360,31
+SDN_VIDEO_SCALE=0.25 check 2560 1600 1280,800,32
+SDN_VIDEO_SCALE=0.75 check 3840 2160 2716,1526,50
+SDN_VIDEO_SCALE=0.75 check 4096 3072 2352,1762,50
+SDN_VIDEO_SCALE=0.75 check 4000 4000 2036,2036,50
+SDN_VIDEO_SCALE=0.75 check 2160 7680 1080,3840,50
+SDN_VIDEO_SCALE=1.0 check 3840 1080 3840,1080,50
+SDN_VIDEO_CAP=1280 SDN_VIDEO_SCALE=0.5 check 3840 2160 1920,1080,40
+if SDN_VIDEO_SCALE=1.5 "$fixture" >/dev/null; then exit 1; fi
+if SDN_VIDEO_CAP=1279 "$fixture" >/dev/null; then exit 1; fi

@@ -4,7 +4,7 @@ import { CanvasLimitError, Drawings, drawingTypes, number, point, type Point, ty
 import { check, cleanupCommands, contextIndependentCommands, identifier, integer, object,
   SessionState, type Fields } from "../protocol";
 
-export type Display = { name: string; logical: Size; picture: Size; x?: number; y?: number; output?: number; seat?: number };
+export type Display = { name: string; logical: Size; picture: Size; h264Level?: number; x?: number; y?: number; output?: number; seat?: number };
 export type FrameProof = { monotonic: number; id?: number };
 export type VideoFrame = FrameProof & { nalus: Buffer[]; capturedAt: number };
 export interface CaptureBackend {

@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: skydive-niri\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 21:16+0900\n"
+"POT-Creation-Date: 2026-12-24 03:43+0000\n"
 "PO-Revision-Date: 2026-12-20 21:16+0900\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -87,3 +87,87 @@ msgstr "Stop"
 #: gnome/extension.js
 msgid "Cancel"
 msgstr "Cancel"
+
+#: tray/skydive.py
+msgid "Low"
+msgstr "Low"
+
+#: tray/skydive.py
+msgid "Balanced"
+msgstr "Balanced"
+
+#: tray/skydive.py
+msgid "High"
+msgstr "High"
+
+#: tray/skydive.py
+msgid "Extra high"
+msgstr "Extra high"
+
+#: tray/skydive.py
+msgid "Max"
+msgstr "Max"
+
+#: tray/skydive.py
+msgid "Idle · microphone off"
+msgstr "Idle · microphone off"
+
+#: tray/skydive.py
+msgid "Another Skydive session is running"
+msgstr "Another Skydive session is running"
+
+#: tray/skydive.py
+msgid "Connecting…"
+msgstr "Connecting…"
+
+#: tray/skydive.py
+msgid "Connected · no recent mic packets"
+msgstr "Connected · no recent mic packets"
+
+#: tray/skydive.py
+msgid "Connected · mic streaming"
+msgstr "Connected · mic streaming"
+
+#: tray/skydive.py
+msgid "Connected · mic off"
+msgstr "Connected · mic off"
+
+#: tray/skydive.py
+msgid "Stopping…"
+msgstr "Stopping…"
+
+#: tray/skydive.py
+msgid "Session failed · retry Start voice"
+msgstr "Session failed · retry Start voice"
+
+#: tray/skydive.py
+msgid "Session ended · microphone off"
+msgstr "Session ended · microphone off"
+
+#: tray/skydive.py
+msgid "Native"
+msgstr "Native"
+
+#: tray/skydive.py
+msgid "Resolution for next start"
+msgstr "Resolution for next start"
+
+#: tray/skydive.py
+msgid "Start voice"
+msgstr "Start voice"
+
+#: tray/skydive.py
+msgid "Mute microphone"
+msgstr "Mute microphone"
+
+#: tray/skydive.py
+msgid "Stop session"
+msgstr "Stop session"
+
+#: tray/skydive.py
+msgid "Quit"
+msgstr "Quit"
+
+#: tray/skydive.py
+msgid "Unmute microphone"
+msgstr "Unmute microphone"

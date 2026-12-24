@@ -13,6 +13,10 @@ OBJECTS := $(patsubst %.c,build/%.o,$(wildcard *.c)) $(addsuffix -protocol.o,$(P
 .SECONDARY:
 skydive-native: $(OBJECTS)
 	$(CC) $^ $(LDFLAGS) $(LDLIBS) -o $@
+
+build/video-size: ../../testing/video-size.c build/capture.o | build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(shell pkg-config --cflags cairo) $^ $(LDFLAGS) $(LDLIBS) -lcairo -o $@
+
 build:
 	mkdir -p build
 build/%.h: protocols/%.xml | build

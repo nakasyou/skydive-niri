@@ -104,6 +104,14 @@ bool capture_request(unsigned id) {
   return true;
 }
 bool capture_open(void) {
+  const char *scale = g_getenv("SDN_VIDEO_SCALE");
+  if (scale && !eq(scale, "0.25") && !eq(scale, "0.375") && !eq(scale, "0.5") &&
+      !eq(scale, "0.625") && !eq(scale, "0.75") && !eq(scale, "1.0"))
+    FAIL("Invalid SDN_VIDEO_SCALE");
+  const char *limit = scale ? NULL : g_getenv("SDN_VIDEO_CAP");
+  guint64 cap = 1280;
+  if (limit && !g_ascii_string_to_unsigned(limit, 10, 1280, 3840, &cap, NULL))
+    FAIL("SDN_VIDEO_CAP must be an integer from 1280 to 3840");
   if (eq(app.capture, "pipewire")) {
     if (!portal_open())
       return false;
@@ -124,9 +132,28 @@ bool capture_open(void) {
     FAIL("Unknown capture backend");
   if (app.w < 2 || app.h < 2 || app.w > 16384 || app.h > 16384)
     FAIL("Invalid display dimensions");
-  double factor = MIN(1280. / app.w, 1280. / app.h);
-  app.video_w = MAX(2, 2 * (int)round(app.w * factor / 2));
-  app.video_h = MAX(2, 2 * (int)round(app.h * factor / 2));
+  // The selected display is authoritative, even if the tray saw another size.
+  double edge = MAX(app.w, app.h);
+  double factor = MIN(1., cap / edge);
+  const int pixels = 3840 * 1080;
+  if (scale) {
+    // Keep smaller desktops native and avoid shrinking below the CLI baseline.
+    double requested = g_ascii_strtod(scale, NULL);
+    double floor_scale = MAX(1280. / edge, 360. / MIN(app.w, app.h));
+    factor = edge <= 1920 ? 1. : MIN(1., MAX(requested, floor_scale));
+    factor = MIN(factor, 3840. / edge);
+  }
+  double area_limit = sqrt((double)pixels / (app.w * app.h));
+  factor = MIN(factor, area_limit);
+  app.video_w = MIN(app.w & ~1, MAX(2, 2 * (int)round(app.w * factor / 2)));
+  app.video_h = MIN(app.h & ~1, MAX(2, 2 * (int)round(app.h * factor / 2)));
+  // Nearest-even rounding can cross the pixel budget by a partial row.
+  if (app.video_w * app.video_h > pixels) {
+    if (app.video_w >= app.video_h)
+      app.video_h = (pixels / app.video_w) & ~1;
+    else
+      app.video_w = (pixels / app.video_h) & ~1;
+  }
   x264_param_t p;
   x264_param_default_preset(&p, "ultrafast", "zerolatency");
   p.i_width = app.video_w;
@@ -143,6 +170,9 @@ bool capture_open(void) {
   encoder = x264_encoder_open(&p);
   if (!encoder || x264_picture_alloc(&pic, X264_CSP_I420, app.video_w, app.video_h) < 0)
     FAIL("Cannot initialize H.264");
+  // Use the actual encoder level for SDP, including frame rate constraints.
+  x264_encoder_parameters(encoder, &p);
+  app.h264_level = p.i_level_idc;
   if (fcntl(3, F_SETFL, O_NONBLOCK) < 0)
     FAIL("Missing video pipe");
   queue = g_async_queue_new();
