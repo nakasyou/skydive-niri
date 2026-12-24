@@ -12,7 +12,7 @@ interface CodexAuth {
 }
 
 function loadCodexAuth() {
-  const authPath = join(homedir(), ".codex", "auth.json");
+  const authPath = join(process.env.CODEX_HOME || join(homedir(), ".codex"), "auth.json");
   const raw = JSON.parse(readFileSync(authPath, "utf8")) as CodexAuth;
   const accessToken = raw.tokens?.access_token;
   const accountId = raw.tokens?.account_id;
@@ -24,7 +24,7 @@ function loadCodexAuth() {
 
 async function main() {
   const { accessToken, accountId } = loadCodexAuth();
-  console.log("[1] Loaded ~/.codex/auth.json", {
+  console.log("[1] Loaded Codex auth.json", {
     hasAccessToken: Boolean(accessToken),
     accountId: accountId ? `${accountId.slice(0, 8)}...` : undefined,
   });

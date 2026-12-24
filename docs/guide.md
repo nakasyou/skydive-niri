@@ -8,7 +8,8 @@ the cursor, drawings, task, microphone, review and stop controls.
 ## Requirements
 
 - Linux, Bun, a running Wayland or X11 session, and existing access to Skydive.
-  The client uses the ChatGPT sign-in in `~/.codex/auth.json`.
+  The client uses the ChatGPT sign-in in `$CODEX_HOME/auth.json`
+  (`~/.codex/auth.json` when `CODEX_HOME` is unset).
 - For audio, install `pw-record`, `pw-play` and `ffmpeg`.
 - Build tools include GNU Make, GNU gettext, a C11 compiler, pkg-config and wayland-scanner.
   Install the development files for GLib/GIO, json-c, PipeWire, libei,
