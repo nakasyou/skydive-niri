@@ -47,6 +47,8 @@ the catalogs and English coverage.
 
 ## Usage
 
+See the [optional Plasma Wayland toolbar](toolbar.md) for graphical text and voice controls.
+
 ```bash
 # Interactive REPL with live microphone and automatic backend selection
 bun run start

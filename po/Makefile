@@ -1,5 +1,5 @@
 DOMAIN := skydive-niri
-SOURCES := native/overlay/skydive-ui.c gnome/extension.js
+SOURCES := native/overlay/skydive-ui.c gnome/extension.js toolbar/skydive.py
 PO := $(wildcard *.po)
 MO := $(patsubst %.po,../locale/%/LC_MESSAGES/$(DOMAIN).mo,$(PO))
 

@@ -193,7 +193,7 @@ void portal_check(void) {
 }
 static bool eis_open(void) {
   bool unavailable = false;
-  int fd = remote_fd(RD, "ConnectToEIS", &unavailable);
+  int fd = !session ? 4 : remote_fd(RD, "ConnectToEIS", &unavailable);
   if (fd < 0) {
     if (unavailable && app.auto_input) {
       strcpy(app.input, "notify");
@@ -223,17 +223,13 @@ static bool eis_open(void) {
   app.utf8 = text_device != NULL;
   return true;
 }
-bool portal_open(void) {
-  bool remote = eq(app.input, "libei") || eq(app.input, "notify");
+static bool request_streams(bool remote, GVariant **streams) {
   const char *iface = remote ? RD : SC;
-  if (!bus)
-    FAIL("No portal connection");
   GVariantBuilder opts;
   g_variant_builder_init(&opts, G_VARIANT_TYPE_VARDICT);
   g_autofree char *token = g_strdup_printf("sdn_%u_%u", getpid(), g_random_int());
   g_variant_builder_add(&opts, "{sv}", "session_handle_token", g_variant_new_string(token));
-  g_autoptr(GVariant) create = NULL, devices = NULL, sources = NULL, start = NULL, streams = NULL,
-                      info = NULL;
+  g_autoptr(GVariant) create = NULL, devices = NULL, sources = NULL, start = NULL;
   if (!request(iface, "CreateSession", g_variant_new("(a{sv})", &opts), &create))
     return false;
   if (!g_variant_lookup(create, "session_handle", "s", &session) || !g_variant_is_object_path(session))
@@ -262,7 +258,21 @@ bool portal_open(void) {
   guint32 mask = 0;
   if (remote && (!g_variant_lookup(start, "devices", "u", &mask) || (mask & 3) != 3))
     FAIL("Keyboard or pointer access not granted");
-  streams = g_variant_lookup_value(start, "streams", G_VARIANT_TYPE("a(ua{sv})"));
+  *streams = g_variant_lookup_value(start, "streams", G_VARIANT_TYPE("a(ua{sv})"));
+  return true;
+}
+bool portal_open(void) {
+  if (!bus)
+    FAIL("No portal connection");
+  g_autoptr(GVariant) streams = NULL, info = NULL;
+  const char *approved = getenv("SDN_TRAY_STREAMS");
+  if (approved) {
+    // The tray owns this session. Descriptors 4 and 5 carry EIS and PipeWire.
+    if (!eq(app.input, "libei"))
+      FAIL("Tray access requires libei");
+    streams = g_variant_parse(G_VARIANT_TYPE("a(ua{sv})"), approved, NULL, NULL, NULL);
+  } else if (!request_streams(eq(app.input, "libei") || eq(app.input, "notify"), &streams))
+    return false;
   if (!streams || g_variant_n_children(streams) != 1)
     FAIL("Select exactly one monitor");
   g_variant_get_child(streams, 0, "(u@a{sv})", &node, &info);
@@ -285,7 +295,7 @@ bool portal_open(void) {
     FAIL("Shared monitor differs from SDN_OUTPUT");
   if (eq(app.input, "libei") && !eis_open())
     return false;
-  int fd = remote_fd(SC, "OpenPipeWireRemote", NULL);
+  int fd = !session ? 5 : remote_fd(SC, "OpenPipeWireRemote", NULL);
   if (fd < 0)
     FAIL("Cannot open approved PipeWire stream");
   return pw_open_capture(fd, node);

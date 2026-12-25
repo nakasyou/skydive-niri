@@ -42,6 +42,11 @@ bun run cli --effort medium --mic --repl
 
 Type a prompt to connect and send it. Press Ctrl+C to quit.
 
+On Plasma Wayland, the optional [floating toolbar](docs/toolbar.md) lets you
+send text, dictate a draft or start voice without opening a terminal.
+
+<img src="docs/images/toolbar-idle.png" width="329" alt="Compact Skydive toolbar">
+
 ### REPL Commands
 
 - `/mic [target]` — toggle the microphone or switch input sources

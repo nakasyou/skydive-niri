@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: skydive-niri\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 21:16+0900\n"
+"POT-Creation-Date: 2026-12-20 13:23+0000\n"
 "PO-Revision-Date: 2026-12-20 21:16+0900\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -87,3 +87,75 @@ msgstr "Stop"
 #: gnome/extension.js
 msgid "Cancel"
 msgstr "Cancel"
+
+#: toolbar/skydive.py
+msgid "Waiting for desktop permission…"
+msgstr "Waiting for desktop permission…"
+
+#: toolbar/skydive.py
+msgid "Disabled · Bun off"
+msgstr "Disabled · Bun off"
+
+#: toolbar/skydive.py
+msgid "Idle · microphone off"
+msgstr "Idle · microphone off"
+
+#: toolbar/skydive.py
+msgid "Another Skydive session is running"
+msgstr "Another Skydive session is running"
+
+#: toolbar/skydive.py
+msgid "Connecting…"
+msgstr "Connecting…"
+
+#: toolbar/skydive.py
+msgid "Connected · no recent mic packets"
+msgstr "Connected · no recent mic packets"
+
+#: toolbar/skydive.py
+msgid "Connected · mic streaming"
+msgstr "Connected · mic streaming"
+
+#: toolbar/skydive.py
+msgid "Connected · mic off"
+msgstr "Connected · mic off"
+
+#: toolbar/skydive.py
+msgid "Stopping…"
+msgstr "Stopping…"
+
+#: toolbar/skydive.py
+msgid "Session failed · retry Start voice"
+msgstr "Session failed · retry Start voice"
+
+#: toolbar/skydive.py
+msgid "Session ended · microphone off"
+msgstr "Session ended · microphone off"
+
+#: toolbar/skydive.py
+msgid "Mute microphone"
+msgstr "Mute microphone"
+
+#: toolbar/skydive.py
+msgid "Stop session"
+msgstr "Stop session"
+
+#: toolbar/skydive.py
+msgid "Quit"
+msgstr "Quit"
+
+#: toolbar/skydive.py
+msgid "Unmute microphone"
+msgstr "Unmute microphone"
+
+#: toolbar/skydive.py
+msgid "Idle · desktop approved until quit"
+msgstr "Idle · desktop approved until quit"
+
+#: toolbar/skydive.py
+msgid "Desktop permission needed on each connection"
+msgstr "Desktop permission needed on each connection"
+
+#: toolbar/skydive.py
+msgid "Desktop access not granted · retry on connect"
+msgstr "Desktop access not granted · retry on connect"

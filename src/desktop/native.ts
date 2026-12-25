@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { closeSync, existsSync } from "node:fs";
 import { spawn, type ChildProcess } from "node:child_process";
 import { createInterface } from "node:readline";
 import { join } from "node:path";
@@ -62,7 +62,16 @@ export class NativeClient {
     if (cmd[0]!.startsWith("/") && !existsSync(cmd[0]!))
       throw new BackendError("Missing native helper. Run bun run build:native");
     this.generation = generation;
-    this.proc = spawn(cmd[0]!, cmd.slice(1), { stdio: ["pipe", "pipe", "inherit", "pipe"] });
+    const fds = process.env.SDN_TRAY_FDS?.split(",").map(Number) ?? [];
+    if (process.env.SDN_TRAY_STREAMS && (fds.length !== 2 || fds.some(fd => !Number.isInteger(fd) || fd < 3)))
+      throw new BackendError("Tray desktop access expired");
+    if (!process.env.SDN_TRAY_STREAMS) fds.length = 0;
+    delete process.env.SDN_TRAY_FDS;
+    try {
+      this.proc = spawn(cmd[0]!, cmd.slice(1), { stdio: ["pipe", "pipe", "inherit", "pipe", ...fds] });
+    } finally {
+      for (const fd of fds) closeSync(fd);
+    }
     const die = (err: Error) => this.fail(new BackendError("Native helper: " + err.message));
     this.proc.once("error", die);
     if (!this.proc.stdin || !this.proc.stdout || !this.proc.stdio[3]) {

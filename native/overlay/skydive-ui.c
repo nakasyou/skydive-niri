@@ -63,6 +63,7 @@ static int g_width = 1920, g_height = 1200;
 static int g_configured = 0;
 static int g_running = 1;
 static int g_live_mode = 0;
+static int external_bar = 0;
 static uint32_t *g_pixels_all = NULL;
 static uint32_t *g_pixels = NULL;
 static int g_cur_buf = 0;
@@ -309,6 +310,7 @@ static char evdev_to_ascii(uint32_t code) {
 static void trigger_phase(UiPhase p);
 
 static void handle_ui_key(uint32_t key) {
+    if (external_bar && (g_phase != STATE_CONFIRM || (key != 1 && key != 15))) return;
     if (key == 1) { /* ESC */
         if (g_phase == STATE_CONFIRM) {
             g_phase = STATE_LISTENING;
@@ -745,7 +747,7 @@ static void render_frame(double t) {
     }
 
     /* 4. Single Constant-Width Top-Center Skydive Pill (Mic icon | Input/Placeholder | ×) */
-    {
+    if (!external_bar) {
         double pw = 520.0;
         double ph = 48.0;
         double px = (g_width - pw) * 0.5;
@@ -1019,6 +1021,7 @@ static int setup_wayland(void) {
 
 int main(int argc, char **argv) {
     init_translations();
+    external_bar = getenv("SDN_EXTERNAL_BAR") != NULL;
     int x = 0, y = 0;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "--live") == 0) g_live_mode = 1;

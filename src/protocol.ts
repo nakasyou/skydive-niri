@@ -116,6 +116,7 @@ export class SessionState {
   private safetyGate?: PromiseWithResolvers<boolean>;
   private denials = 0;
 
+  get busy() { return !!(this.pending.size || this.safetyChecks.size || this.inputs.size); }
   get ready() { return this.phase === "ready"; }
 
   answer(value: unknown) {
