@@ -14,11 +14,12 @@ session = path + "/session/mock/one"
 bus = Gio.bus_get_sync(Gio.BusType.SESSION)
 V = GLib.Variant
 requests = 0
+modifiers = []
 loop = GLib.MainLoop()
 
 
 def method(conn, sender, obj, interface, name, args, call):
-    global requests
+    global requests, session
     print(name, flush=True)
     if name == "ConnectToEIS" and requests <= 12:
         return call.return_dbus_error("org.freedesktop.DBus.Error.NotSupported", "No EIS")
@@ -29,7 +30,28 @@ def method(conn, sender, obj, interface, name, args, call):
             index = fds.append(stream.fileno())
             return call.return_value_with_unix_fd_list(V("(h)", (index,)), fds)
     if name.startswith("Notify") or name == "Close":
+        if name == "NotifyKeyboardKeycode":
+            key, pressed = args.unpack()[2:]
+            if key in (29, 42):
+                modifiers.append((key, pressed))
+                if (key, pressed) == (42, 0):
+                    def acknowledge():
+                        Path(runtime, "shift-ack").touch()
+                        call.return_value(V("()", ()))
+                        return False
+                    GLib.timeout_add(100, acknowledge)
+                    return
+                if (key, pressed) == (29, 0):
+                    assert Path(runtime, "shift-ack").exists()
+                return call.return_value(V("()", ()))
+            assert key == 30
+            if pressed:
+                GLib.timeout_add(120, lambda: call.return_value(V("()", ())) or False)
+                return
+            Path(runtime, "key-released").touch()
         if name == "NotifyPointerMotionAbsolute":
+            assert Path(runtime, "key-released").exists()
+            assert modifiers == [(42, 1), (29, 1), (42, 0), (29, 0)]
             if args.unpack()[2:] == (node, 200.0, 150.0):
                 # Let PipeWire deliver the injected motion before the D-Bus reply.
                 Path(runtime, "cursor-echo").touch()
@@ -42,6 +64,8 @@ def method(conn, sender, obj, interface, name, args, call):
         return call.return_value(V("()", ()))
     data = {}
     if name == "CreateSession":
+        session = path + "/session/" + sender[1:].replace(".", "_") + "/" + args.unpack()[0]["session_handle_token"]
+        register("Session", {}, {"Close": ("", "")})
         data["session_handle"] = V("s", session)
     else:
         assert args.unpack()[0] == session
@@ -50,7 +74,7 @@ def method(conn, sender, obj, interface, name, args, call):
         screen = {"mapping_id": V("s", "fixture-display"), "size": V("(ii)", (640, 360)), "position": V("(ii)", (0, 0))}
         data["streams"] = V("a(ua{sv})", [(node, screen)])
     requests += 1
-    handle = path + "/request/mock/r" + str(requests)
+    handle = path + "/request/" + sender[1:].replace(".", "_") + "/" + args.unpack()[-1]["handle_token"]
     call.return_value(V("(o)", (handle,)))
     code = int(name == "Start" and requests == 4)
     bus.emit_signal(sender, handle, "org.freedesktop.portal.Request",
@@ -77,8 +101,9 @@ register("RemoteDesktop", {"version": 2, "AvailableDeviceTypes": 3}, {
     "CreateSession": ("a{sv}", "o"), "SelectDevices": ("o a{sv}", "o"),
     "Start": ("o s a{sv}", "o"), "ConnectToEIS": ("o a{sv}", "h"),
     "NotifyPointerMotionAbsolute": ("o a{sv} u d d", ""),
+    "NotifyKeyboardKeycode": ("o a{sv} i u", ""),
     "NotifyPointerButton": ("o a{sv} i u", "")})
-register("ScreenCast", {"AvailableSourceTypes": 1, "AvailableCursorModes": 5}, {
+register("ScreenCast", {"version": 4, "AvailableSourceTypes": 1, "AvailableCursorModes": 5}, {
     "SelectSources": ("o a{sv}", "o"), "OpenPipeWireRemote": ("o a{sv}", "h")})
 register("Session", {}, {"Close": ("", "")})
 Gio.bus_own_name_on_connection(bus, "org.freedesktop.portal.Desktop", Gio.BusNameOwnerFlags.NONE,

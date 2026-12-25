@@ -1,15 +1,18 @@
 {
   lib,
   stdenv,
-  stdenvNoCC,
-  bun,
-  makeBinaryWrapper,
+  fetchFromGitHub,
+  cmake,
+  ninja,
   pkg-config,
-  gnumake,
   gettext,
   wayland-scanner,
+  wrapGAppsHook3,
+  boost,
+  libdatachannel,
+  sqlite,
+  zlib,
   glib,
-  json_c,
   pipewire,
   libei,
   libdrm,
@@ -18,91 +21,66 @@
   libxkbcommon,
   libx11,
   libxext,
-  libxtst,
-  libxi,
+  libxcb,
   libxrandr,
   x264,
   ffmpeg,
-  cairo,
-  pango,
-  pulseaudio,
+  libportal,
+  gtk3,
+  gtk-layer-shell,
+  libsoup_3,
+  gst_all_1,
+  readline,
+  double-conversion,
 }:
 let
-  packageJson = lib.importJSON ./package.json;
-  pname = packageJson.name;
+  # The locked nixpkgs ships 0.9.1, which lacks the required portal APIs.
+  portal =
+    if lib.versionAtLeast libportal.version "0.11" then
+      libportal
+    else
+      libportal.overrideAttrs (
+        final: _: {
+          version = "0.11.0";
+          src = fetchFromGitHub {
+            owner = "flatpak";
+            repo = "libportal";
+            rev = final.version;
+            hash = "sha256-9p1YniRgPxHGaV8hRwIyYaIrXDcXboq3kKHZ6xrJn70=";
+          };
+          patches = [ ];
+        }
+      );
+in
+stdenv.mkDerivation {
+  pname = "skydive-linux";
   version = "0-unstable";
 
   src = lib.fileset.toSource {
     root = ./.;
     fileset = lib.fileset.unions [
-      ./package.json
-      ./bun.lock
+      ./CMakeLists.txt
       ./src
-      ./native
       ./gnome
       ./po
     ];
   };
 
-  # bun2nix does not support bun.lock lockfileVersion 2 yet, so the
-  # dependencies are fetched as a fixed-output derivation instead.
-  # Update the hash whenever bun.lock changes.
-  node_modules = stdenvNoCC.mkDerivation {
-    pname = "${pname}-node_modules";
-    inherit version;
-    src = lib.fileset.toSource {
-      root = ./.;
-      fileset = lib.fileset.unions [
-        ./package.json
-        ./bun.lock
-      ];
-    };
-
-    nativeBuildInputs = [ bun ];
-    impureEnvVars = lib.fetchers.proxyImpureEnvVars ++ [
-      "GIT_PROXY_COMMAND"
-      "SOCKS_SERVER"
-    ];
-
-    dontConfigure = true;
-    buildPhase = ''
-      runHook preBuild
-      export HOME=$TMPDIR
-      bun install --frozen-lockfile --production --omit=peer --ignore-scripts --no-progress
-      runHook postBuild
-    '';
-    installPhase = ''
-      runHook preInstall
-      cp -r node_modules $out
-      runHook postInstall
-    '';
-    dontFixup = true;
-
-    outputHash = "sha256-cMxby+Mld6rsv55NJQiULP0hn20NGxm5tjR95OUkqxk=";
-    outputHashAlgo = "sha256";
-    outputHashMode = "recursive";
-  };
-
-  runtimePath = lib.makeBinPath [
-    ffmpeg
-    pipewire
-    pulseaudio
-  ];
-in
-stdenv.mkDerivation {
-  inherit pname version src;
-
   nativeBuildInputs = [
+    cmake
+    ninja
     pkg-config
-    gnumake
     gettext
     wayland-scanner
-    makeBinaryWrapper
+    wrapGAppsHook3
   ];
 
   buildInputs = [
+    boost
+    libdatachannel
+    sqlite
+    zlib
     glib
-    json_c
     pipewire
     libei
     libdrm
@@ -111,48 +89,42 @@ stdenv.mkDerivation {
     libxkbcommon
     libx11
     libxext
-    libxtst
-    libxi
+    libxcb
     libxrandr
     x264
     ffmpeg
-    cairo
-    pango
+    portal
+    gtk3
+    gtk-layer-shell
+    libsoup_3
+    gst_all_1.gstreamer
+    gst_all_1.gst-plugins-base
+    gst_all_1.gst-plugins-good
+    readline
+    double-conversion
   ];
 
-  buildPhase = ''
-    runHook preBuild
-    make -C native/desktop -j$NIX_BUILD_CORES
-    make -C native/overlay
-    runHook postBuild
-  '';
+  cmakeFlags = [
+    "-DBUILD_TESTING=OFF"
+    "-DBUILD_SHARED_LIBS=OFF"
+  ];
 
-  # The runtime resolves native/, gnome/ and locale/ relative to src/,
-  # so the source layout is kept as-is under share/.
   installPhase = ''
     runHook preInstall
-
-    share=$out/share/${pname}
-    mkdir -p $share/native/desktop $share/native/overlay $out/bin
-    cp -r src gnome locale package.json $share/
-    cp native/desktop/skydive-native $share/native/desktop/
-    cp native/overlay/skydive-ui $share/native/overlay/
-    ln -s ${node_modules} $share/node_modules
-
-    makeWrapper ${lib.getExe bun} $out/bin/${pname} \
-      --add-flags "run $share/src/main.ts" \
-      --prefix PATH : ${runtimePath}
-
+    install -Dm755 skydive-linux "$out/bin/skydive-linux"
+    # The overlay looks for locale/ beside the executable.
+    cp -r locale "$out/bin/"
+    cmake --build . --target gnome
+    mkdir -p "$out/share/gnome-shell/extensions"
+    cp -r sdn-controls@local "$out/share/gnome-shell/extensions/"
     runHook postInstall
   '';
-
-  passthru = { inherit node_modules; };
 
   meta = {
     description = "Unofficial Linux client for OpenAI Skydive";
     homepage = "https://github.com/nakasyou/skydive-niri-and-not-niri";
-    license = lib.getLicenseFromSpdxId packageJson.license;
-    mainProgram = pname;
+    license = lib.licenses.mit;
+    mainProgram = "skydive-linux";
     platforms = import ./nix/systems.nix;
   };
 }

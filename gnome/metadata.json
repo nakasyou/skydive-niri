@@ -1,7 +1,7 @@
 {
   "uuid": "sdn-controls@local",
   "name": "SDN Controls",
-  "gettext-domain": "skydive-niri",
+  "gettext-domain": "skydive-linux",
   "description": "Show an interactive desktop control bar, annotations and confirmation prompts during a local sdn-controls session.",
   "shell-version": [
     "46",

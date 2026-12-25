@@ -1,10 +1,10 @@
-# English messages for the skydive-niri overlays.
+# English messages for the skydive-linux overlays.
 # SPDX-License-Identifier: MIT
 msgid ""
 msgstr ""
-"Project-Id-Version: skydive-niri\n"
+"Project-Id-Version: skydive-linux\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 21:16+0900\n"
+"POT-Creation-Date: 2026-12-21 22:06+0900\n"
 "PO-Revision-Date: 2026-12-20 21:16+0900\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -14,76 +14,80 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp gnome/extension.js
+msgid "Speak or type…"
+msgstr "Speak or type…"
+
+#: src/overlay/skydive-ui.cpp gnome/extension.js
+msgid "Ask Skydive"
+msgstr "Ask Skydive"
+
+#: src/overlay/skydive-ui.cpp gnome/extension.js
+msgid "Mic on"
+msgstr "Mic on"
+
+#: src/overlay/skydive-ui.cpp gnome/extension.js
+msgid "Mic off"
+msgstr "Mic off"
+
+#: src/overlay/skydive-ui.cpp
+#, c-format
+msgid "Running “%s”…"
+msgstr "Running “%s”…"
+
+#: src/overlay/skydive-ui.cpp
+#, c-format
+msgid "Skydive received “%s”"
+msgstr "Skydive received “%s”"
+
+#: src/overlay/skydive-ui.cpp
 #, c-format
 msgid "Continued “%s”"
 msgstr "Continued “%s”"
 
-#: native/overlay/skydive-ui.c
-#, c-format
-msgid "Running “%.180s”…"
-msgstr "Running “%.180s”…"
-
-#: native/overlay/skydive-ui.c
-#, c-format
-msgid "Skydive received “%.160s”"
-msgstr "Skydive received “%.160s”"
-
-#. Translators: Time remaining in seconds.
-#: native/overlay/skydive-ui.c
-#, c-format
-msgid "%.1fs"
-msgstr "%.1fs"
-
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp
 msgid "Tab"
 msgstr "Tab"
 
 #. Translators: Follows the Tab keycap in the confirmation prompt.
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp
 msgid "to continue"
 msgstr "to continue"
 
-#: native/overlay/skydive-ui.c gnome/extension.js
-msgid "Speak or type…"
-msgstr "Speak or type…"
+#. Translators: Time remaining in seconds.
+#: src/overlay/skydive-ui.cpp
+#, c-format
+msgid "%.1fs"
+msgstr "%.1fs"
 
-#: native/overlay/skydive-ui.c gnome/extension.js
-msgid "Ask Skydive"
-msgstr "Ask Skydive"
+#: src/overlay/skydive-ui.cpp gnome/extension.js
+msgid "Stop"
+msgstr "Stop"
 
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp
 msgid "Checking tomorrow’s weather in Tokyo…"
 msgstr "Checking tomorrow’s weather in Tokyo…"
 
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp
 msgid "Tokyo, Dec 21 — Morning rain, then partly sunny"
 msgstr "Tokyo, Dec 21 — Morning rain, then partly sunny"
 
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp
 msgid "High 6°C · Low 3°C · Chance of rain 40% → 0%"
 msgstr "High 6°C · Low 3°C · Chance of rain 40% → 0%"
 
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp
 msgid "Post a tweet"
 msgstr "Post a tweet"
 
-#: native/overlay/skydive-ui.c
+#: src/overlay/skydive-ui.cpp
 msgid "Waiting for confirmation to post a tweet"
 msgstr "Waiting for confirmation to post a tweet"
 
 #: gnome/extension.js
-msgid "Mic on"
-msgstr "Mic on"
-
-#: gnome/extension.js
-msgid "Mic off"
-msgstr "Mic off"
-
-#: gnome/extension.js
-msgid "Stop"
-msgstr "Stop"
-
-#: gnome/extension.js
 msgid "Cancel"
 msgstr "Cancel"
+
+#: src/overlay/skydive-ui.cpp gnome/extension.js
+msgid "Input must be 1–8192 UTF-8 bytes"
+msgstr "Input must be 1–8192 UTF-8 bytes"

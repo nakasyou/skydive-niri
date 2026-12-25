@@ -19,6 +19,7 @@
         in
         {
           inherit skydive-niri;
+          skydive-linux = skydive-niri;
           default = skydive-niri;
         }
       );
@@ -41,20 +42,9 @@
           default = pkgs.mkShell {
             inputsFrom = [ packages.${system}.skydive-niri ];
             packages = [
-              pkgs.bun
-              pkgs.ffmpeg
-              pkgs.pipewire
-              pkgs.pulseaudio
+              pkgs.gtest
+              pkgs.fontconfig
             ];
-
-            shellHook = ''
-              # Install dependencies only if node_modules is missing or older
-              # than the lockfile
-              if [ ! -d node_modules ] || [ bun.lock -nt node_modules ]; then
-                echo "📦 Installing dependencies..."
-                bun install --frozen-lockfile
-              fi
-            '';
           };
         }
       );

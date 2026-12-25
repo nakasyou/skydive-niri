@@ -1,69 +1,113 @@
-# skydive-niri guide
+# skydive-linux guide
 
-Unofficial Linux client for OpenAI Skydive. Bun handles the session, protocol
-and command queue. A native helper captures a single monitor, encodes H.264,
-sends desktop input and reports local activity. An independent process displays
-the cursor, drawings, task, microphone, review and stop controls.
+The C++23 client runs in one process. GTK handles drawing and user input on
+the main thread. A worker manages the Skydive session, single-monitor capture,
+H.264 encoding and desktop control. The overlay stays responsive while the
+worker waits for a reply. GNOME Shell can also host the controls.
 
 ## Requirements
 
-- Linux, Bun, a running Wayland or X11 session, and existing access to Skydive.
-  The client uses the ChatGPT sign-in in `$CODEX_HOME/auth.json`
-  (`~/.codex/auth.json` when `CODEX_HOME` is unset).
-- For audio, install `pw-record`, `pw-play` and `ffmpeg`.
-- Build tools include GNU Make, GNU gettext, a C11 compiler, pkg-config and wayland-scanner.
-  Install the development files for GLib/GIO, json-c, PipeWire, libei,
-  libdrm, libudev, libsystemd, Wayland, xkbcommon, X11, Xext, Xtst, XRandR,
-  x264, libswscale, libavutil, Cairo and PangoCairo. The helper links all
-  these backends at build time. The protocol XML files are in
-  [native/desktop/protocols](../native/desktop/protocols).
+- Linux, a running Wayland or X11 session, Skydive access and the ChatGPT
+  sign-in in `$CODEX_HOME/auth.json` (defaults to `~/.codex/auth.json` when
+  `CODEX_HOME` is unset or empty).
+- CMake 3.25+, Ninja, a C++23 compiler and standard library with
+  `std::generator` and `std::format`, a C compiler for generated Wayland bindings,
+  pkg-config, wayland-scanner and GNU gettext.
+- Development packages for libdatachannel 0.24+ with media support, libportal
+  0.11+, libsoup 3, GStreamer 1.20+ with gst-app, Boost.JSON, double-conversion,
+  SQLite, zlib, readline, GLib/GIO, PipeWire, libei, libdrm, libudev,
+  libsystemd, Wayland, xkbcommon, X11, Xext, X11-XCB, XCB, xcb-xtest,
+  XRandR, x264, libswscale and libavutil.
+- For live audio, install the GStreamer PipeWire, Opus, level, RTP and
+  rtpmanager plugins.
+- Tests require GoogleTest, Fontconfig and libeis development files. Pass
+  `-DBUILD_TESTING=OFF` to CMake for an application-only build.
+- The native overlay also needs GTK 3.24 with the Wayland and X11 backends
+  and gtk-layer-shell 0.6 or newer (`gtk+-3.0` and `gtk-layer-shell-0` in
+  pkg-config). The Wayland protocol XML files are in
+  [src/desktop/protocols](../src/desktop/protocols) and
+  [src/overlay/protocols](../src/overlay/protocols).
 
 ## Build
 
 ```bash
-bun install
-bun run build
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
 ```
 
-`bun run build:native` builds `skydive-native` in [native/desktop](../native/desktop).
-`bun run build:ui` builds `skydive-ui` in [native/overlay](../native/overlay).
-`bun run build:gnome` prepares the [GNOME Shell extension](#overlay-setup) with its translations.
+The `skydive-linux` target includes the GTK overlay and builds the translations.
+Keep the generated `build/locale/` beside `build/skydive-linux` when copying
+the executable. The `gnome` target
+prepares the optional [GNOME Shell extension](#overlay-setup).
 
 ### Overlay translations
 
-The native overlay and GNOME extension share the `skydive-niri` gettext domain.
+The native overlay and GNOME extension share the `skydive-linux` gettext domain.
 [po/en.po](../po/en.po) is the first catalog. Both overlays use English source
 text when a translation is unavailable. Task titles, confirmation actions and
 drawing text from the session are displayed as received.
 
 Wrap new fixed UI strings in `_()` in either implementation, then run
-`bun run i18n:update` to extract `po/skydive-niri.pot` and merge it into each
+`cmake --build build --target i18n-update` to extract `build/skydive-linux.pot` and merge it into each
 `po/*.po` file. Fill in new English entries and review any fuzzy matches.
 To start another language, run e.g.
-`msginit --input=po/skydive-niri.pot --locale=ja --output-file=po/ja.po`.
+`msginit --input=build/skydive-linux.pot --locale=ja --output-file=po/ja.po`.
 Commit the `.po` files. Both UI builds compile them into
-`locale/<language>/LC_MESSAGES/skydive-niri.mo`. Run `bun run test:ui` to check
+`build/locale/<language>/LC_MESSAGES/skydive-linux.mo`. Run `ctest --test-dir build -R "gettext|catalog"` to check
 the catalogs and English coverage.
 
 ## Usage
 
 ```bash
-# Interactive REPL with live microphone and automatic backend selection
-bun run start
+# Open the overlay and connect
+./build/skydive-linux
+./build/skydive-linux --mic
+./build/skydive-linux --mic-target NAME
+
+# Use the terminal REPL
+./build/skydive-linux --repl
+./build/skydive-linux --repl --mic --effort medium
 
 # Or with explicit options
-bun run cli --mic --repl
-bun run cli --capture pipewire --input notify --repl
-bun run cli --input multi-seat --overlay wayland --repl
-bun run cli --activity evdev --repl
+./build/skydive-linux --timeout 25 "Describe the active window"
+./build/skydive-linux --capture pipewire --input notify --repl
+./build/skydive-linux --input multi-seat --overlay wayland --repl
+./build/skydive-linux --activity evdev --repl
 ```
 
-See [REPL commands](../README.md#repl-commands) for the interactive controls.
+With no prompt or `--repl`, the client opens the overlay immediately and
+starts sharing the selected screen once connected. Type in the overlay and
+press Enter to send. It stays open across turns until you close it, press
+Ctrl+C or the session ends. The microphone starts off. Use `--mic` for the
+default microphone or `--mic-target NAME` for a specific PipeWire source.
+
+`--repl` enables [terminal commands](../README.md#repl-commands). The first
+prompt or `/mic` opens the overlay and connects. Either microphone flag starts
+the connection immediately. After `/disconnect` or `/new`, the REPL waits for
+another prompt or `/mic`. `/disconnect`, `/new` and `exit` interrupt a running command,
+including a sleep, a review or a long sequence of keystrokes.
+
+`--effort LEVEL` and `/effort LEVEL` accept `xlow`, `low`, `medium`, `high`,
+`xhigh` and `default`. The client starts with `xlow`. Use `default` to let
+the server choose. REPL changes take effect on the next connection.
+
+Text prompts must contain 1–8,192 UTF-8 bytes. The overlay and REPL report
+invalid input and keep the session open. Passing an explicit empty prompt such
+as `skydive-linux ""` fails validation before connecting.
+
+Passing a prompt without `--repl` runs a single turn. The client exits after
+the reply or after `--timeout` seconds (default 25). This timeout only applies
+to single turns. Both the deadline and turn completion cancel unfinished
+commands and stop frame transmission. Shutdown can still take time while
+the client releases resources and waits for the peer to acknowledge closure.
+
+`--check-session` contacts the service with the current sign-in to verify
+session creation and close it without opening the desktop or microphone.
 
 ## Session and history behavior
 
 The client opens a negotiated, ordered DataChannel with ID 0. It checks the answer against
-`session.created` before transmitting desktop frames. The desktop helper can
+`session.created` before transmitting desktop frames. The desktop backend can
 open a local stream earlier to verify access and dimensions. Disconnecting cancels queued work,
 stops media and gives the peer up to one second to acknowledge `session.close`.
 
@@ -101,7 +145,7 @@ a reduced offer and use a checkpoint when task metadata exceeds the budget.
 
 The client automatically selects a backend for each role, including on
 reconnect. If you specify a backend and it is unavailable or incompatible,
-the client exits with an error in both single-shot mode and the REPL.
+the client exits with an error in all session modes.
 The log lines beginning with `[desktop]` show the selection, display and
 control level. A Portal refusal or revocation ends the attempt.
 
@@ -126,7 +170,7 @@ the bar's close button, Ctrl+C, or `/disconnect` from the REPL.
 | 0 | The pointer and keyboard are shared with no automatic activity detection. Keep the stop control accessible. |
 
 For Level 3 provision a separate **empty** seat first. For example, Sway can
-use `seat seat0 fallback true` and `seat sdn-ai fallback false`. The helper
+use `seat seat0 fallback true` and `seat sdn-ai fallback false`. The client
 checks that the human seat retains both capabilities and that attaching its
 two virtual devices gives the empty seat both capabilities. Set
 `SDN_AI_SEAT` to select another reserved seat name. Verify independent
@@ -141,11 +185,14 @@ needs a frame captured strictly after the latest relevant event, with the
 relevant buttons and keys released. Monitoring loss pauses control and
 discards outstanding work. Resuming requires the same level and a new frame.
 Disconnect, permission loss and an ambiguous output change end the session.
+On cancellation, Ctrl+C or a normal disconnect the client releases its held
+inputs. A fatal GTK error also terminates the session. An abrupt process
+crash or SIGKILL can leave XTEST buttons or keys pressed.
 
 ### Display and backend limits
 
 - Select one monitor in the Portal. RemoteDesktop and ScreenCast share the
-  session. The helper tries ConnectToEIS first. Automatic selection can use
+  session. The client tries ConnectToEIS first. Automatic selection can use
   Notify when the method is unsupported. An explicit `--input libei` requires
   EIS. PipeWire currently needs mappable, packed 32-bit RGB/BGR buffers
   with a recent monotonic presentation timestamp. DMA-BUF-only streams and
@@ -165,53 +212,65 @@ Disconnect, permission loss and an ambiguous output change end the session.
 
 ### Overlay setup
 
+The Wayland and X11 overlays use a GTK text entry. Click the input field
+and use the same input method and keyboard layout as in other GTK 3 apps.
+While composing, Enter can commit a conversion. Press Enter again to send.
+The entry supports selection, clipboard shortcuts and Unicode editing.
+
+Run `./build/skydive-linux --overlay-demo` to preview GTK without signing in
+or sharing the desktop. Add `--overlay x11` to preview the X11 overlay on a
+Wayland desktop with XWayland. Press Ctrl+C to exit.
+
 Layer Shell v4 is detected through the Wayland registry, including on KDE.
 On GNOME, install GJS and build the extension from the repository root.
 Copy the extension directory, including its `locale/` subdirectory, after
 each update.
 
 ```bash
-bun run build:gnome
+cmake --build build --target gnome
 mkdir -p ~/.local/share/gnome-shell/extensions
-cp -R out/sdn-controls@local ~/.local/share/gnome-shell/extensions/
+cp -R build/sdn-controls@local ~/.local/share/gnome-shell/extensions/
 ```
 
 Sign out and back in if needed and run `gnome-extensions enable sdn-controls@local`.
-The extension exports a session bus service only while enabled. The local
-bridge stays in this repository. If neither Layer Shell nor the extension
+The extension exports a session bus service only while enabled. The client
+uses GDBus to connect directly to that service. If neither Layer Shell nor the extension
 is available, the overlay falls back to XWayland. It needs an ARGB visual
 and X Shape input regions. Stacking and scaling depend on the compositor,
 and XWayland may miss a Wayland window covering the overlay. Check that
 the control bar and review prompt are visible on the shared monitor.
 
-See [protocol notes](protocol.md) for frame matching and IPC.
+See [protocol notes](protocol.md) for frame matching and threading.
 
 ## Verification
 
 ```bash
-bun run build
-bun run typecheck
-bun run test:ui
-bun test
-bun run test:x11
-bun run test:wayland
-bun run test:xwayland
-bun run test:portal
+cmake --build build
+ctest --test-dir build -LE integration --output-on-failure
+ctest --test-dir build -L integration --output-on-failure
 ```
 
-Bun tests include mock IPC and two local WebRTC peers. They require local
-sockets. The integration suites use disposable displays or generated pixels,
-without a live account, microphone or interaction with the user's desktop.
+The first group covers CLI startup, protocol state, task selection, history, desktop
+commands, drawing and translations. Integration tests require local sockets
+and use disposable displays or generated media. They run without a live
+account, microphone or interaction with the user's desktop.
 
-- `test:x11` needs Xvfb and xdotool. It checks actual H.264 and XTEST,
-  missing explicit options, overlay reviews, and the MIT-SHM-disabled path.
-- `test:wayland` needs Sway, swaymsg and GTK 3 development files. Two GTK
+- `loopback` connects two local libdatachannel peers and checks H.264, Opus,
+  text and binary messages, and shutdown.
+- `gnome-scene` uses GJS to test scene parsing against C++ drawing output.
+- `x11` and `x11-no-shm` need Xvfb and xdotool. They check actual H.264 and XTEST,
+  missing explicit options, GTK Unicode composition, clipboard editing,
+  the window's process ID, review countdowns while the worker waits,
+  cancellation across reconnects and the MIT-SHM-disabled path.
+- `wayland` and `scaled` need Sway, swaymsg and GTK 3 development files. Two GTK
   windows and simulated seats check pointer and keyboard isolation, Unicode,
-  Layer Shell, both direct capture protocols and a second monitor at 2×.
-- `test:xwayland` adds XWayland to the Sway fixture. It checks the X11
+  human-only overlay controls, Layer Shell, both direct capture protocols
+  and a second monitor at 2×.
+- `xwayland` adds XWayland to the Sway fixture. It checks fallback from a
+  rejected Layer Shell geometry to the X11
   overlay over GTK windows, including click-through and rejection of XTEST
   and X11 capture in the Wayland session.
-- `test:portal` needs Python with PyGObject, dbus-daemon, PipeWire, pw-cli and
+- `portal` needs Python with PyGObject, dbus-daemon, PipeWire, pw-cli and
   pw-link and libeis development files. A private mock Portal, synthetic
   PipeWire source and libeis test server exercise cancellation, EIS region
   mapping, device pause and resume, Notify fallback, cursor takeover and

@@ -14,9 +14,6 @@ if [ "${1:-}" = "scaled" ]; then
     export WLR_HEADLESS_OUTPUTS=2 SDN_OUTPUT=HEADLESS-2
     printf '%s\n' 'output HEADLESS-1 pos 0 0' 'output HEADLESS-2 mode 2560x1440 scale 2 pos 1280 0' >> "$XDG_RUNTIME_DIR/config"
 fi
-build=native/desktop/build
-cc -I "$build" testing/seat.c "$build"/{wlr-virtual-pointer-unstable-v1,virtual-keyboard-unstable-v1}-protocol.o -o "$XDG_RUNTIME_DIR/seat" $(pkg-config --cflags --libs wayland-client xkbcommon)
-cc testing/target.c -o "$XDG_RUNTIME_DIR/target" $(pkg-config --cflags --libs gtk+-3.0)
 sway -c "$XDG_RUNTIME_DIR/config" >"$XDG_RUNTIME_DIR/log" 2>&1 &
 pid=$!
 cleanup() {
@@ -40,11 +37,11 @@ if [ "$xwayland" = force ]; then
     test -n "$DISPLAY"
     export DISPLAY SDN_TEST_XWAYLAND=1
 fi
-"$XDG_RUNTIME_DIR/seat" &
+"$SDN_BUILD/test-seat" &
 if [ "${1:-}" = "scaled" ]; then
     swaymsg -q focus output HEADLESS-2
 fi
 export GDK_BACKEND=wayland
-"$XDG_RUNTIME_DIR/target" Left > "$XDG_RUNTIME_DIR/Left" &
-"$XDG_RUNTIME_DIR/target" Right > "$XDG_RUNTIME_DIR/Right" &
-bun testing/wayland.ts
+"$SDN_BUILD/test-target" Left > "$XDG_RUNTIME_DIR/Left" &
+"$SDN_BUILD/test-target" Right > "$XDG_RUNTIME_DIR/Right" &
+"$SDN_BUILD/integration-test" wayland

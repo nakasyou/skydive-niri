@@ -149,6 +149,11 @@ export default class SdnControls extends Extension {
         this.entry = new St.Entry({x_expand: true, can_focus: true});
         this.entry.clutter_text.connect('activate', () => {
             const text = this.entry.get_text();
+            const size = new TextEncoder().encode(text.replace(/^[ \t\r\n\f\v]+|[ \t\r\n\f\v]+$/g, '')).length;
+            if (!size || size > 8192) {
+                Main.notify('Skydive', _('Input must be 1–8192 UTF-8 bytes'));
+                return;
+            }
             if (text) this.notifyClient('ui_text ' + hex(text));
             this.entry.set_text('');
         });

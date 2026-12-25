@@ -1,7 +1,6 @@
 #!/bin/bash
 set -eu
 if [ "$#" -eq 0 ]; then
-  export SDN_BUN=$(bun -e "console.log(process.execPath)")
   unset DISPLAY WAYLAND_DISPLAY SWAYSOCK PIPEWIRE_REMOTE XAUTHORITY PIPEWIRE_CONFIG_DIR
   export XDG_RUNTIME_DIR=$(mktemp -d)
   export PIPEWIRE_RUNTIME_DIR="$XDG_RUNTIME_DIR" HOME="$XDG_RUNTIME_DIR" XDG_CONFIG_HOME="$XDG_RUNTIME_DIR" XDG_STATE_HOME="$XDG_RUNTIME_DIR" XDG_SESSION_ID=sdn-test
@@ -19,8 +18,7 @@ test "$DBUS_SESSION_BUS_ADDRESS" = "unix:path=$SDN_TEST_DIR/test-bus" || exit 1
 pipewire > "$XDG_RUNTIME_DIR/pw.log" 2>&1 &
 trap 'kill $(jobs -p) 2>/dev/null || true' EXIT
 sleep 0.3
-cc testing/source.c -o "$SDN_TEST_DIR/source" $(pkg-config --cflags --libs libpipewire-0.3)
-"$SDN_TEST_DIR/source" &
+"$SDN_BUILD/test-source" &
 for i in $(seq 1 80); do
   source_id=$(pw-link -oI | awk '/mock-screen/{print $1; exit}')
   test -n "$source_id" && break
@@ -28,8 +26,7 @@ for i in $(seq 1 80); do
 done
 node=$(pw-cli list-objects Node | awk '/id [0-9]+,/{id=int($2)} /node.name = "mock-screen"/{print id}')
 test -n "$node" && test -n "$source_id" || exit 1
-cc testing/eis.c -o "$SDN_TEST_DIR/eis" $(pkg-config --cflags --libs libeis-1.0)
-"$SDN_TEST_DIR/eis" &
+"$SDN_BUILD/test-eis" &
 python3 testing/portal.py "$node" >"$XDG_RUNTIME_DIR/mock.log" &
 for i in $(seq 1 50); do
   grep -qs ready "$XDG_RUNTIME_DIR/mock.log" && break
@@ -38,10 +35,10 @@ done
 (
   for i in $(seq 1 200); do
     sink=$(pw-link -iI | awk 'NR==1 {print $1}')
-    if test -n "$sink" && ! pw-link -l | grep -q 'skydive-native:input'; then
+    if test -n "$sink" && ! pw-link -l | grep -q 'integration-test:input'; then
         pw-link "$source_id" "$sink" || true
     fi
     sleep 0.05
   done
 ) &
-"$SDN_BUN" testing/portal.ts || { cat "$XDG_RUNTIME_DIR/mock.log"; exit 1; }
+"$SDN_BUILD/integration-test" portal || { cat "$XDG_RUNTIME_DIR/mock.log"; exit 1; }

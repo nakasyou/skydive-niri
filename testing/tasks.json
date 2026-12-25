@@ -1,0 +1,494 @@
+[
+  {
+    "name": "remote task commands follow submission IDs even after acceptance",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.finish",731]],
+      ["dispatch","succeeded"],
+      ["batch",["task.activate",52]],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["task.dismiss",37]],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["task.finish",52]],
+      ["dispatch","succeeded"],
+      ["title",null]
+    ],
+    "tasks": [["two","dismissed"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "queued task.dismiss keeps its original task when a later edit changes the selection",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.dismiss",37]],
+      ["edit",[{"id":52,"title":"one","state":"active","request":"one","source":"typed","submission_id":"one"}],[37],false],
+      ["title","one"],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","dismissed"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "queued task.finish keeps its original task when a later edit changes the selection",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.finish",37]],
+      ["edit",[{"id":52,"title":"one","state":"active","request":"one","source":"typed","submission_id":"one"}],[37],false],
+      ["title","one"],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","done"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "queued stop keeps its original task when a later edit changes the selection",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["stop",null]],
+      ["edit",[{"id":52,"title":"one","state":"active","request":"one","source":"typed","submission_id":"one"}],[37],false],
+      ["title","one"],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","done"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "queued finish keeps its original task when a later edit changes the selection",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["finish",null]],
+      ["edit",[{"id":52,"title":"one","state":"active","request":"one","source":"typed","submission_id":"one"}],[37],false],
+      ["title","one"],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","done"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "queued activation and stop share a selection without replacing a newer activation",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52],["stop",null]],
+      ["edit",[{"id":73,"title":"new selection","state":"active","request":"two","source":"typed","submission_id":"two"}],[37],false],
+      ["dispatch","succeeded"],
+      ["dispatch","succeeded"],
+      ["title","new selection"],
+      ["batch",["finish",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","done"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "a queued stop leaves a new activation after an existing active row untouched",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["stop",null]],
+      ["edit",[{"id":74,"title":"new","state":"active","request":"two","source":"typed","submission_id":"new"}],[],false],
+      ["dispatch","succeeded"],
+      ["title","new"],
+      ["batch",["finish",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","done"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "an omitted submission ID becoming null keeps the queued activation across a spoken task rename",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"spoken_summary"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[{"id":37,"title":"renamed","state":"active","request":"two","source":"spoken_summary","submission_id":null}],[],false],
+      ["title","renamed"],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["one","done"]],
+    "title": null
+  },
+  {
+    "name": "a queued activation survives removal of the previous task",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[],[37],false],
+      ["title",null],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","active"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "a later stop follows a pending activation when the previous task is deleted",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[],[37],false],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"],
+      ["dispatch","succeeded"],
+      ["title",null]
+    ],
+    "tasks": [["two","active"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "a later stop follows a pending activation when the previous task is done",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[{"id":37,"title":"two","state":"done","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"],
+      ["dispatch","succeeded"],
+      ["title",null]
+    ],
+    "tasks": [["two","active"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "deleting a task while its stop waits still ends the turn",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["stop",null]],
+      ["edit",[],[37],false],
+      ["title",null],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","done"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "reusing a deleted task ID cannot revive a pending activation",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[],[52],false],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"}],[],false],
+      ["dispatch","succeeded"],
+      ["edit",[],[],true],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","active"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "an earlier queued activation guides a later batch across title edits",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[{"id":52,"title":"renamed","state":"queued","request":"one","source":"typed","submission_id":"one"}],[],false],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"],
+      ["dispatch","succeeded"],
+      ["title",null]
+    ],
+    "tasks": [["two","active"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "a stop queued after removal cannot finish an earlier pending activation",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[],[52],false],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"],
+      ["dispatch","succeeded"],
+      ["title",null]
+    ],
+    "tasks": [["two","active"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "queued activation reconciles a renamed target before displaying it",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[{"id":52,"title":"edited","state":"queued","request":"one","source":"typed","submission_id":"one"}],[],false],
+      ["dispatch","succeeded"],
+      ["title","edited"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","active"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "queued activation reconciles a deleted target before displaying it",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[],[52],false],
+      ["dispatch","succeeded"],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","active"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "queued activation reconciles a done target before displaying it",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[{"id":52,"title":"edited","state":"done","request":"one","source":"typed","submission_id":"one"}],[],false],
+      ["dispatch","succeeded"],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","active"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "queued activation reconciles a remapped target before displaying it",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["edit",[{"id":52,"title":"edited","state":"queued","request":"one","source":"typed","submission_id":"another"}],[],false],
+      ["dispatch","succeeded"],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","active"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "a new submission interrupts queued task commands",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.dismiss",37],["stop",null]],
+      ["submit","three"],
+      ["accept","three"],
+      ["dispatch","skipped"],
+      ["dispatch","skipped"]
+    ],
+    "tasks": [["three","active"],["two","active"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "unrelated edits keep the command-selected task for stop without rewriting server state",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52]],
+      ["dispatch","succeeded"],
+      ["edit",[],[],true],
+      ["title","one"],
+      ["edit",[{"id":37,"title":"renamed","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["title","one"],
+      ["edit",[{"id":52,"title":"selected","state":"queued","request":"one","source":"typed","submission_id":"one"}],[],false],
+      ["title","selected"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","active"],["one","done"]],
+    "title": null
+  },
+  {
+    "name": "a deleted command-selected task does not revive a dismissed task",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52],["task.dismiss",37]],
+      ["dispatch","succeeded"],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["edit",[],[52],false],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","dismissed"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "a done command-selected task does not revive a dismissed task",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.activate",52],["task.dismiss",37]],
+      ["dispatch","succeeded"],
+      ["dispatch","succeeded"],
+      ["title","one"],
+      ["edit",[{"id":52,"title":"one","state":"done","request":"one","source":"typed","submission_id":"one"}],[],false],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["two","dismissed"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "memory edits after task.finish wait for a new active task",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.finish",37]],
+      ["dispatch","succeeded"],
+      ["edit",[],[],true],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"],
+      ["edit",[{"id":52,"title":"one","state":"active","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"queued","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["title","one"],
+      ["edit",[],[52],false],
+      ["title",null]
+    ],
+    "tasks": [["two","done"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "memory edits after task.dismiss wait for a new active task",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["batch",["task.dismiss",37]],
+      ["dispatch","succeeded"],
+      ["edit",[],[],true],
+      ["title",null],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"],
+      ["edit",[{"id":52,"title":"one","state":"active","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"queued","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["title","one"],
+      ["edit",[],[52],false],
+      ["title",null]
+    ],
+    "tasks": [["two","dismissed"],["one","active"]],
+    "title": null
+  },
+  {
+    "name": "a new submission survives item edits while the old task is still active on the server",
+    "steps": [
+      ["submit","one"],
+      ["accept","one"],
+      ["submit","two"],
+      ["accept","two"],
+      ["edit",[{"id":52,"title":"one","state":"queued","request":"one","source":"typed","submission_id":"one"},{"id":37,"title":"two","state":"active","request":"two","source":"typed","submission_id":"two"}],[],false],
+      ["submit","three"],
+      ["edit",[],[],true],
+      ["accept","three"],
+      ["batch",["stop",null]],
+      ["dispatch","succeeded"]
+    ],
+    "tasks": [["three","done"],["two","active"],["one","active"]],
+    "title": null
+  }
+]

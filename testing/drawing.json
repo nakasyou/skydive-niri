@@ -1,0 +1,258 @@
+[
+  {
+    "title": "desktop backend capabilities and picture-to-logical scaling",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["ink",{"text":"missing overlay"},"disconnected"]
+    ],
+    "shapes": []
+  },
+  {
+    "title": "a later ready stamp cannot authorize an earlier unstamped preview",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["label",{"at":[1,1],"text":"final"},null]
+    ],
+    "shapes": [
+      {"kind":"label","points":[{"x":1,"y":1}],"width":3,"stroke":"#ff453a","fill":"#00000000","text":"final","size":17}
+    ]
+  },
+  {
+    "title": "a safety-blocked review stops dependent clicks but later canvas commands wait for their own checks",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["canvas.list",{},{"canvases":[]}],
+      ["annotations.clear",{},null]
+    ],
+    "shapes": []
+  },
+  {
+    "title": "all drawing kinds, scoped replacement, canvas list and clear",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["canvas",{"origin":[10,10],"size":[500,300],"canvas_id":"panel"},null],
+      ["canvas.list",{},{"canvases":[{"canvas_id":"panel","status":"open"}]}],
+      ["box",{"canvas_id":"panel","drawing_id":"box","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["fill",{"canvas_id":"panel","drawing_id":"fill","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["rect",{"canvas_id":"panel","drawing_id":"rect","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["platter",{"canvas_id":"panel","drawing_id":"platter","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["line",{"canvas_id":"panel","drawing_id":"line","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["arc",{"canvas_id":"panel","drawing_id":"arc","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["circle",{"canvas_id":"panel","drawing_id":"circle","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["polyline",{"canvas_id":"panel","drawing_id":"polyline","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["label",{"canvas_id":"panel","drawing_id":"label","from":[5,8],"to":[100,80],"at":[5,12],"center":{"x":20,"y":28},"radius":22,"start_degrees":10,"end_degrees":115,"points":[[0,2],[50,80]],"text":"日本語","style":{"color":"#038","width":3}},null],
+      ["label",{"drawing_id":"label","canvas_id":"panel","at":[1,1],"text":"abc","style":{"text_style":"headline"}},null],
+      ["annotations.clear",{},null],
+      ["canvas.list",{},{"canvases":[{"canvas_id":"panel","status":"closed"}]}]
+    ],
+    "shapes": []
+  },
+  {
+    "title": "platter text has a separate foreground when style.color sets the background",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["platter",{"at":[10,10],"text":"Hi","style":{"color":"#038"}},null],
+      ["platter",{"at":[10,10],"text":"Hi","style":{"color":"white"}},null],
+      ["platter",{"at":[10,10],"text":"Hi","style":{"color":"blue","stroke":"yellow"}},null]
+    ],
+    "shapes": [
+      {"kind":"platter","points":[{"x":10,"y":10}],"width":3,"stroke":"#ffffff","fill":"#003388","text":"Hi","size":17},
+      {"kind":"platter","points":[{"x":10,"y":10}],"width":3,"stroke":"#000000","fill":"#ffffff","text":"Hi","size":17},
+      {"kind":"platter","points":[{"x":10,"y":10}],"width":3,"stroke":"#ffd60a","fill":"#0a84ff","text":"Hi","size":17}
+    ]
+  },
+  {
+    "title": "preview changes are reversible and final commands render once",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["ink",{"tool":"pen7","points":["5,8","9,3"]},null]
+    ],
+    "shapes": [
+      {"kind":"polyline","points":[{"x":5,"y":8},{"x":9,"y":3}],"width":4,"size":4,"stroke":"#ff375f","fill":"#00000000"}
+    ]
+  },
+  {
+    "title": "ink hold and lift, text background, selection, eraser and malformed points",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["ink",{"tool":"pen","gesture":"hold","points":["1,2","+4,+8"]},null],
+      ["ink",{"tool":"pen","gesture":"lift","points":["+1,+1"]},null],
+      ["ink",{"tool":"selection","gesture":"stroke","points":["0,0","20,20"]},null],
+      ["ink",{"tool":"selection","gesture":"cut"},null],
+      ["ink",{"tool":"selection","gesture":"paste","points":["60,40"]},null],
+      ["ink",{"tool":"bg","gesture":"on","points":[],"color":"blue"},null],
+      ["ink",{"tool":"text1","gesture":"stroke","text":"Hello","points":["20,10"]},null],
+      ["ink",{"tool":"bg","gesture":"off","points":[]},null],
+      ["ink",{"tool":"text1","gesture":"stroke","text":"World","points":["20,40"]},null],
+      ["ink",{"tool":"eraser","gesture":"stroke","points":["1,1","25,25"]},null],
+      ["ink",{"tool":"pen2","gesture":"stroke","points":["+3,+2"]},false]
+    ],
+    "shapes": [
+      {"kind":"polyline","points":[{"x":60,"y":40},{"x":64,"y":48},{"x":65,"y":49}],"width":4,"size":4,"stroke":"#ff453a","fill":"#00000000","selected":true},
+      {"kind":"label","points":[{"x":20,"y":10}],"width":20,"size":20,"text":"Hello","stroke":"#ffffff","fill":"#0a84ff"},
+      {"kind":"label","points":[{"x":20,"y":40}],"width":20,"size":20,"text":"World","stroke":"#ffffff","fill":"#00000000"},
+      {"kind":"eraser","points":[{"x":1,"y":1},{"x":25,"y":25}],"width":24,"size":24,"stroke":"#ffffff","fill":"#00000000"}
+    ]
+  },
+  {
+    "title": "bg draws from down through move and stops at lift across batches",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["ink",{"tool":"bg","gesture":"move","points":["100,96"]},null],
+      ["ink",{"tool":"bg","gesture":"down","points":[],"color":"yellow","size":18},null],
+      ["ink",{"tool":"bg","gesture":"move","points":["360,96"]},null],
+      ["ink",{"tool":"bg","gesture":"lift","points":[]},null],
+      ["ink",{"tool":"bg","gesture":"move","points":["+10,+0","+0,+4"]},null],
+      ["ink",{"tool":"bg","gesture":"down","points":[]},null],
+      ["ink",{"tool":"bg","gesture":"move","points":["+5,-5","400,+1"]},null],
+      ["ink",{"tool":"bg","gesture":"lift","points":[]},null]
+    ],
+    "shapes": [
+      {"kind":"polyline","points":[{"x":100,"y":96},{"x":360,"y":96}],"size":18,"width":18,"stroke":"#ffd60a","fill":"#00000000"},
+      {"kind":"polyline","points":[{"x":370,"y":100},{"x":375,"y":95},{"x":400,"y":96}],"size":4,"width":4,"stroke":"#ffffff","fill":"#00000000"}
+    ]
+  },
+  {
+    "title": "bg tracks active strokes per canvas and rolls back preview moves",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["canvas",{"canvas_id":"panel","origin":[5,5],"size":[100,100]},null],
+      ["ink",{"tool":"bg","gesture":"move","points":["20,10"]},null],
+      ["ink",{"tool":"bg","gesture":"down","points":[],"drawing_id":"line"},null],
+      ["ink",{"tool":"bg","gesture":"move","points":["5,8"],"canvas_id":"panel"},null],
+      ["ink",{"tool":"bg","gesture":"down","points":[],"canvas_id":"panel"},null],
+      ["ink",{"tool":"bg","gesture":"move","points":["+10,+0"],"drawing_id":"line","speed":10000},null],
+      ["ink",{"tool":"bg","gesture":"move","points":["+1,+2"],"canvas_id":"panel"},null],
+      ["ink",{"tool":"bg","gesture":"lift","points":[]},null],
+      ["ink",{"tool":"bg","gesture":"lift","points":[],"canvas_id":"panel"},null]
+    ],
+    "shapes": [
+      {"kind":"polyline","id":"line","points":[{"x":20,"y":10},{"x":30,"y":10}],"size":4,"width":4,"stroke":"#ffffff","fill":"#00000000"},
+      {"kind":"polyline","canvas":"panel","points":[{"x":5,"y":8},{"x":6,"y":10}],"size":4,"width":4,"stroke":"#ffffff","fill":"#00000000"}
+    ]
+  },
+  {
+    "title": "a failed draw does not mutate the scene and a stale preview never paints",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["label",{"at":[1,2],"text":"first"},"disconnected"],
+      ["label",{"at":[2,3],"text":"latest"},null]
+    ],
+    "shapes": [
+      {"kind":"label","points":[{"x":2,"y":3}],"width":3,"stroke":"#ff453a","fill":"#00000000","text":"latest","size":17}
+    ]
+  },
+  {
+    "title": "a bad drawing or unsupported angle cannot alter the displayed scene",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["line",{"from":[10,10],"to":[10,10]},false],
+      ["circle",{"center":[10,10],"radius":-1},false],
+      ["box",{"from":[10,10],"to":[20,2000]},false]
+    ],
+    "shapes": []
+  },
+  {
+    "title": "canvas creation requires a whitespace-free ID and integer origin and size pairs before rendering",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["canvas",{"canvas_id":"panel","origin":[1,2],"size":[300,200]},null],
+      ["canvas",{"origin":[1,2],"size":[300,200]},false],
+      ["canvas",{"canvas_id":7,"origin":[1,2],"size":[300,200]},false],
+      ["canvas",{"canvas_id":"","origin":[1,2],"size":[300,200]},false],
+      ["canvas",{"canvas_id":"bad id","origin":[1,2],"size":[300,200]},false],
+      ["canvas",{"canvas_id":"a　b","origin":[1,2],"size":[300,200]},false],
+      ["canvas",{"canvas_id":"panel","size":[300,200],"at":[3,4]},false],
+      ["canvas",{"canvas_id":"panel","origin":[1],"size":[300,200]},false],
+      ["canvas",{"canvas_id":"panel","origin":{"x":1,"y":2},"size":[300,200]},false],
+      ["canvas",{"canvas_id":"panel","origin":[1,2.5],"size":[300,200]},false],
+      ["canvas",{"canvas_id":"panel","origin":[1,2],"to":[20,20]},false],
+      ["canvas",{"canvas_id":"panel","origin":[1,2],"size":[20,20,1]},false],
+      ["canvas",{"canvas_id":"panel","origin":[1,2],"size":{"width":20,"height":20}},false],
+      ["canvas",{"canvas_id":"panel","origin":[1,2],"size":[10.5,20]},false],
+      ["canvas",{"canvas_id":"panel","origin":[1,2],"size":["20",20]},false],
+      ["canvas",{"canvas_id":"panel","origin":[1,2],"size":[0,1]},false],
+      ["canvas.list",{},{"canvases":[{"canvas_id":"panel","status":"open"}]}]
+    ],
+    "shapes": []
+  },
+  {
+    "title": "canvas.list enforces its output limit without dropping open canvases",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"0"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"1"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"2"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"3"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"4"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"5"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"6"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"7"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"8"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"9"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"10"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"11"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"12"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"13"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"14"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"15"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"16"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"17"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"18"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"19"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"20"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"21"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"22"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"23"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"24"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"25"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"26"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"27"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"28"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"29"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"30"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"31"},null],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"32"},null],
+      ["canvas.list",{},false],
+      ["canvas.list",{},false],
+      ["annotations.clear",{},null],
+      ["canvas.list",{},{"canvases":[{"canvas_id":"1","status":"closed"},{"canvas_id":"2","status":"closed"},{"canvas_id":"3","status":"closed"},{"canvas_id":"4","status":"closed"},{"canvas_id":"5","status":"closed"},{"canvas_id":"6","status":"closed"},{"canvas_id":"7","status":"closed"},{"canvas_id":"8","status":"closed"},{"canvas_id":"9","status":"closed"},{"canvas_id":"10","status":"closed"},{"canvas_id":"11","status":"closed"},{"canvas_id":"12","status":"closed"},{"canvas_id":"13","status":"closed"},{"canvas_id":"14","status":"closed"},{"canvas_id":"15","status":"closed"},{"canvas_id":"16","status":"closed"},{"canvas_id":"17","status":"closed"},{"canvas_id":"18","status":"closed"},{"canvas_id":"19","status":"closed"},{"canvas_id":"20","status":"closed"},{"canvas_id":"21","status":"closed"},{"canvas_id":"22","status":"closed"},{"canvas_id":"23","status":"closed"},{"canvas_id":"24","status":"closed"},{"canvas_id":"25","status":"closed"},{"canvas_id":"26","status":"closed"},{"canvas_id":"27","status":"closed"},{"canvas_id":"28","status":"closed"},{"canvas_id":"29","status":"closed"},{"canvas_id":"30","status":"closed"},{"canvas_id":"31","status":"closed"},{"canvas_id":"32","status":"closed"}]}],
+      ["canvas",{"origin":[1,2],"size":[300,300],"canvas_id":"new"},null],
+      ["canvas.list",{},false]
+    ],
+    "shapes": []
+  },
+  {
+    "title": "cancellation restores the committed scene while an ink path is being drawn",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["label",{"at":[10,20],"text":"keep"},null]
+    ],
+    "shapes": [
+      {"kind":"label","points":[{"x":10,"y":20}],"width":3,"stroke":"#ff453a","fill":"#00000000","text":"keep","size":17}
+    ]
+  },
+  {
+    "title": "unstamped drawings and previews cannot reuse an invalidated context",
+    "w": 1280,
+    "h": 720,
+    "ops": [
+      ["canvas.list",{},{"canvases":[]}]
+    ],
+    "shapes": []
+  }
+]

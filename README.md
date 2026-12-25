@@ -5,42 +5,41 @@ Wayland or X11 desktop with text or voice.
 
 ## Setup & Build
 
-You'll need Skydive access, a ChatGPT sign-in through Codex, [Bun](https://bun.sh/)
+You'll need Skydive access, a ChatGPT sign-in through Codex
 and the [native dependencies](docs/guide.md#requirements).
 
 ```sh
-bun install
-bun run build
+cmake -S . -B build -G Ninja
+cmake --build build
 ```
 
 ### Nix
 
 ```sh
-# Run without installing
-nix run github:nakasyou/skydive-niri-and-not-niri -- --mic --repl
-
-# Development shell with Bun and all native dependencies
+nix run . -- --mic --repl
+nix build
 nix develop
 ```
 
-The flake builds the native helper and overlay and puts `ffmpeg`,
-`pw-record`, `pw-play` and `pactl` on `PATH`. When `bun.lock` changes, update
-the `outputHash` of `node_modules` in `package.nix`.
+The flake builds the C++ client with CMake and includes the GStreamer
+plugins for audio. Run `result/bin/skydive-linux` after `nix build`.
+Use `nix develop` for the CMake commands above, including test builds.
 
 ## Usage
 
 ```sh
-# Interactive REPL with microphone
-bun run start
+# Start with the microphone on
+./build/skydive-linux --mic
 
-# Text only
-bun run cli --repl
+# Use the terminal REPL with the microphone off
+./build/skydive-linux --repl
 
-# Microphone with explicit reasoning effort
-bun run cli --effort medium --mic --repl
+# Send one prompt and exit
+./build/skydive-linux "Describe the active window"
 ```
 
-Type a prompt to connect and send it. Press Ctrl+C to quit.
+By default the client opens the overlay and connects immediately. Screen
+sharing starts once the session is ready.
 
 ### REPL Commands
 
@@ -50,7 +49,7 @@ Type a prompt to connect and send it. Press Ctrl+C to quit.
 - `/frame` — send the current screen frame
 - `/tasks` / `/history` — show recent tasks or history entries
 - `/sync` — show sync status
-- `/effort <xlow|low|medium|high|xhigh>` — set reasoning effort for the next connection
+- `/effort <xlow|low|medium|high|xhigh|default>` — set reasoning effort for the next connection
 - `/new` — disconnect and start a fresh history on the next connection
 - `/disconnect` — close the session and stay in the REPL
 - `exit` / `quit` — close the session and exit
