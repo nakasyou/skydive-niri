@@ -1,25 +1,8 @@
 #include "json.hpp"
-#include <charconv>
 #include <format>
 #include <utility>
 
 namespace {
-// Boost.JSON prints shortest round-tripping significands with an unpadded
-// exponent (1E0). Only the length of the numeric token is needed here.
-size_t numberBytes(double value) {
-  if (std::isnan(value))
-    return 4;
-  if (std::isinf(value))
-    return 7 + std::signbit(value);
-  char data[32];
-  auto [end, error] = std::to_chars(data, std::end(data), value, std::chars_format::scientific);
-  check(error == std::errc{}, "Cannot measure numeric token");
-  auto marker = std::find(data, end, 'e');
-  check(end - marker >= 4, "Malformed exponent");
-  auto exponent = marker + 1;
-  return (end - data) - (*exponent == '+') - (exponent[1] == '0');
-}
-
 // Debit the budget while traversing. Large strings and containers can be
 // rejected before scanning their contents, without overflowing an accumulator.
 class WireBudget {
@@ -80,7 +63,8 @@ class WireBudget {
     case js::kind::null:
       return take(4);
     case js::kind::double_:
-      return take(numberBytes(v.as_double()));
+      // Exponent formatting varies across Boost.JSON versions.
+      return take(js::serialize(v).size());
     case js::kind::int64:
       return take(std::formatted_size("{}", v.as_int64()));
     case js::kind::uint64:
