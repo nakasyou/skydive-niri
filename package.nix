@@ -1,6 +1,7 @@
 {
   lib,
   stdenv,
+  fetchFromGitHub,
   cmake,
   ninja,
   pkg-config,
@@ -30,8 +31,27 @@
   libsoup_3,
   gst_all_1,
   readline,
-  double-conversion
+  double-conversion,
 }:
+let
+  # The locked nixpkgs ships 0.9.1, which lacks the required portal APIs.
+  portal =
+    if lib.versionAtLeast libportal.version "0.11" then
+      libportal
+    else
+      libportal.overrideAttrs (
+        final: _: {
+          version = "0.11.0";
+          src = fetchFromGitHub {
+            owner = "flatpak";
+            repo = "libportal";
+            rev = final.version;
+            hash = "sha256-9p1YniRgPxHGaV8hRwIyYaIrXDcXboq3kKHZ6xrJn70=";
+          };
+          patches = [ ];
+        }
+      );
+in
 stdenv.mkDerivation {
   pname = "skydive-linux";
   version = "0-unstable";
@@ -73,7 +93,7 @@ stdenv.mkDerivation {
     libxrandr
     x264
     ffmpeg
-    libportal
+    portal
     gtk3
     gtk-layer-shell
     libsoup_3
