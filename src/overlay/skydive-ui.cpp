@@ -103,6 +103,7 @@ struct View {
     gint64 last{};
     int demo_step{};
     int width{}, height{};
+    double pixels_per_unit = 1;
     bool live{}, x11{}, uncomposited{};
     GtkWidget *window{}, *panels{}, *bar{}, *mic{}, *hint{};
     GtkWidget *review{}, *review_action{}, *review_time{}, *open_card{};
@@ -759,8 +760,6 @@ static GdkDisplay *select_display(bool x11) {
         return nullptr;
     if (gdk_display_get_default() != display)
         gdk_display_manager_set_default_display(manager, display);
-    if (x11)
-        gdk_x11_display_set_window_scale(display, 1);
     return display;
 }
 
@@ -800,6 +799,19 @@ static bool open_window(View &view, Geometry g) {
     GdkVisual *visual = gdk_screen_get_rgba_visual(screen);
     if (!visual)
         return false;
+    if (g.x11) {
+        // X11 reports physical pixels. GTK layout and scene_render use logical units.
+        auto root = gdk_screen_get_root_window(screen);
+        int scale = gdk_window_get_scale_factor(root);
+        if (g.x < 0 || g.y < 0 || g.x > gdk_window_get_width(root) * scale - g.width ||
+            g.y > gdk_window_get_height(root) * scale - g.height)
+            return false;
+        view.pixels_per_unit = scale;
+        g.x /= scale;
+        g.y /= scale;
+        g.width = (g.width + scale - 1) / scale;
+        g.height = (g.height + scale - 1) / scale;
+    }
     view.width = g.width;
     view.height = g.height;
     view.live = !g.demo;
@@ -814,10 +826,6 @@ static bool open_window(View &view, Geometry g) {
     gtk_window_set_decorated(top, false);
     gtk_window_set_focus_on_map(top, false);
     if (g.x11) {
-        auto root = gdk_screen_get_root_window(screen);
-        if (g.x < 0 || g.y < 0 || g.x > gdk_window_get_width(root) - g.width ||
-            g.y > gdk_window_get_height(root) - g.height)
-            return false;
         gtk_window_set_default_size(top, g.width, g.height);
         gtk_window_move(top, g.x, g.y);
         view.uncomposited = !gdk_screen_is_composited(screen);
@@ -903,7 +911,7 @@ void GtkControls::microphone(bool on) {
 }
 void GtkControls::pointer(int x, int y, bool click) {
     update(channel, [=](View &view) {
-        move_agent_cursor(view, x, y, click);
+        move_agent_cursor(view, x / view.pixels_per_unit, y / view.pixels_per_unit, click);
         redraw(view);
     });
 }
@@ -928,8 +936,8 @@ std::future<ReviewResponse> GtkControls::confirm(int x, int y, int ms, string ac
     update(channel,
            [x, y, ms, action = std::move(action), response = std::move(response)](View &view) mutable {
                view.response.emplace(std::move(response));
-               view.confirm_x = x;
-               view.confirm_y = y;
+               view.confirm_x = x / view.pixels_per_unit;
+               view.confirm_y = y / view.pixels_per_unit;
                view.confirm_total = ms / 1000.;
                view.confirm_action = std::move(action);
                view.confirm_anim = 0;

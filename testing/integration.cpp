@@ -205,7 +205,8 @@ static void x11() {
     CommandExecutor c(d, display);
     auto &ui = c.ui;
     ui.start(app, "x11", pump);
-    command("xdotool mousemove 400 44 click 1");
+    const int scale = getenv("GDK_SCALE") ? std::stoi(getenv("GDK_SCALE")) : 1;
+    command(std::format("xdotool mousemove 400 {} click 1", 44 * scale));
     command("xdotool key shift+a ctrl+shift+u 3 0 4 2 Return");
     g_usleep(80000);
     ui.poll();
@@ -223,16 +224,17 @@ static void x11() {
     ui.poll();
     check(!ui.lost);
     for (int step = 0; step < 3; step++) {
-      auto f = std::async(std::launch::async, [step] {
+      auto f = std::async(std::launch::async, [step, scale] {
         g_usleep(200000);
         if (!step) {
           command("xdotool key ctrl+shift+u 3 0 Tab Escape");
           g_usleep(80000);
           command("xdotool key Escape");
         } else
-          command(step == 1 ? "xdotool key Tab" : "xdotool mousemove 420 265 click 1");
+          command(step == 1 ? "xdotool key Tab"
+                            : std::format("xdotool mousemove 420 {} click 1", 420 - 55 * scale));
       });
-      auto r = await(ui.confirm(step == 2 ? 420 : 300, step == 2 ? 320 : 300, 2000, "continue"));
+      auto r = await(ui.confirm(step == 2 ? 420 : 300, step == 2 ? 420 : 300, 2000, "continue"));
       f.get();
       check(step ? r == ui::ReviewOutcome::Continued : !r, "Unexpected confirmation response");
     }
