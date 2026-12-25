@@ -6,8 +6,11 @@
 #include <sstream>
 
 Auth::Auth() {
-  std::ifstream in(string(g_get_home_dir()) + "/.codex/auth.json");
-  check(in.good(), "Cannot open ~/.codex/auth.json");
+  const char *home = g_getenv("CODEX_HOME");
+  const bool custom = home && *home;
+  const string path = (custom ? string(home) : string(g_get_home_dir()) + "/.codex") + "/auth.json";
+  std::ifstream in(path);
+  check(in.good(), "Cannot open " + (custom ? path : "~/.codex/auth.json"));
   std::ostringstream data;
   data << in.rdbuf();
   auto auth = parseJson(data.str());

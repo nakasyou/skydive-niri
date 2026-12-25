@@ -13,6 +13,18 @@ cmake -S . -B build -G Ninja
 cmake --build build
 ```
 
+### Nix
+
+```sh
+nix run . -- --mic --repl
+nix build
+nix develop
+```
+
+The flake builds the C++ client with CMake and includes the GStreamer
+plugins for audio. Run `result/bin/skydive-linux` after `nix build`.
+Use `nix develop` for the CMake commands above, including test builds.
+
 ## Usage
 
 ```sh

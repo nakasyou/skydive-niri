@@ -4,6 +4,7 @@ client=$1
 dir=$(mktemp -d)
 trap 'rm -rf -- "$dir"' EXIT
 export HOME="$dir"
+unset CODEX_HOME
 
 # A fresh home stops connection attempts at sign-in, before desktop or network access.
 expect_connection() {
@@ -17,6 +18,12 @@ expect_connection
 expect_connection --mic
 expect_connection --mic-target test
 expect_connection hello
+CODEX_HOME="" expect_connection
+
+mkdir "$dir/custom home"
+printf '%s\n' '{"tokens":{"access_token":""}}' > "$dir/custom home/auth.json"
+if CODEX_HOME="$dir/custom home" "$client" </dev/null 2>"$dir/error"; then exit 1; fi
+grep -Fq 'Missing Codex access token' "$dir/error"
 
 for level in xlow low medium high xhigh default; do
   printf '/effort %s\nexit\n' "$level" |

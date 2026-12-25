@@ -8,7 +8,8 @@ worker waits for a reply. GNOME Shell can also host the controls.
 ## Requirements
 
 - Linux, a running Wayland or X11 session, Skydive access and the ChatGPT
-  sign-in in `~/.codex/auth.json`.
+  sign-in in `$CODEX_HOME/auth.json` (defaults to `~/.codex/auth.json` when
+  `CODEX_HOME` is unset or empty).
 - CMake 3.25+, Ninja, a C++23 compiler and standard library with
   `std::generator` and `std::format`, a C compiler for generated Wayland bindings,
   pkg-config, wayland-scanner and GNU gettext.
